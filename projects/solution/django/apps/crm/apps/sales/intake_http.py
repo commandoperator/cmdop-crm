@@ -7,10 +7,12 @@ only hand a lead to its one project and reads no table. No browser, visitor or p
     X-CRM-Key: <key id>             409 the key exists with other content   422 the content is wrong: a person looks
     X-CRM-Time: <unix seconds>      401 the signature or the clock is wrong: stop and alarm
     X-CRM-Signature: <hex>          413 too long · 503 try again later
+    POST /intake/v1/erase           {"key"}: the person's account is gone. 202 asked · 200 asked before
 
 The signature is HMAC-SHA256 over `v1`, the key id, the time, the method, the path and the raw body, each but the body followed by
 a line feed. Size and signature are checked before the JSON is read. A lead is fixed when it arrives: the same key again
-is the same lead, so a repeat is safe and needs no memory of requests.
+is the same lead, so a repeat is safe and needs no memory of requests. An erase request deletes nothing here: a person carries it
+out. It never says whether the key has a lead, and the key takes no lead any more.
 """
 from datetime import datetime, timedelta
 import hmac
@@ -29,7 +31,7 @@ from django.views.decorators.http import require_GET, require_POST
 from apps.access.services import AccessUnavailable
 
 from .intake_keys import sign
-from .services import APPLIED, CommandConflict, record_intake
+from .services import APPLIED, CommandConflict, record_intake, request_erasure
 
 log = logging.getLogger("crm.intake")
 LIMIT = 64 * 1024
@@ -86,20 +88,28 @@ def _answer(status, outcome, lead_key="", **facts):
     return JsonResponse({"outcome": outcome}, status=status, headers={"Cache-Control": "no-store"})
 
 
+def _body(request):
+    """The signed raw body, or the answer that refuses it."""
+    length = request.headers.get("Content-Length", "")
+    if not length.isdigit() or int(length) > LIMIT:
+        return None, _answer(413, "too_long")
+    body = request.read(LIMIT + 1)
+    if len(body) > LIMIT:
+        return None, _answer(413, "too_long")
+    wrong, fact = _signed(request, body)
+    if wrong:
+        return None, _answer(401, wrong, **({"seconds": fact} if wrong == "clock" else {}))
+    return body, None
+
+
 # record_intake has its own transaction. Around the whole view it would turn a database that is down into a 500.
 @transaction.non_atomic_requests
 @csrf_exempt  # no cookie and no browser: the signature is the proof
 @require_POST
 def lead(request):
-    length = request.headers.get("Content-Length", "")
-    if not length.isdigit() or int(length) > LIMIT:
-        return _answer(413, "too_long")
-    body = request.read(LIMIT + 1)
-    if len(body) > LIMIT:
-        return _answer(413, "too_long")
-    wrong, fact = _signed(request, body)
-    if wrong:
-        return _answer(401, wrong, **({"seconds": fact} if wrong == "clock" else {}))
+    body, refused = _body(request)
+    if refused:
+        return refused
     try:
         values = _lead(body)
     except (ValueError, TypeError, RecursionError):
@@ -119,6 +129,26 @@ def lead(request):
                 return _answer(503, "retry", values["intake_key"])
         except (DatabaseError, AccessUnavailable) as error:
             return _answer(503, "retry", values["intake_key"], error=type(error).__name__)
+
+
+@transaction.non_atomic_requests
+@csrf_exempt
+@require_POST
+def erase(request):
+    body, refused = _body(request)
+    if refused:
+        return refused
+    try:
+        row = json.loads(body.decode("utf-8"), object_pairs_hook=_once)
+        if not isinstance(row, dict) or set(row) != {"key"} or not isinstance(row["key"], str) or not LEAD_KEY.fullmatch(row["key"]):
+            raise ValueError("the key alone")
+    except (ValueError, TypeError, RecursionError):
+        return _answer(422, "invalid")
+    try:
+        new = request_erasure(tenant_id=settings.CRM_INTAKE_TENANT_ID, project_id=settings.CRM_INTAKE_PROJECT_ID, intake_key=row["key"])
+    except (DatabaseError, AccessUnavailable) as error:
+        return _answer(503, "retry", row["key"], error=type(error).__name__)
+    return _answer(202 if new else 200, "asked" if new else "replay", row["key"])
 
 
 @require_GET

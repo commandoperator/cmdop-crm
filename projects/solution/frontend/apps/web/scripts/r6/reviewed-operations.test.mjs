@@ -14,7 +14,7 @@ const path = `/api/apix/crm/tenants/${tenant}/projects/${project}/directory-acce
 
 test('product-reviewed manifest exactly matches the independently inspected OpenAPI candidate', () => {
   const inspected = auditFiles();
-  assert.equal(inspected.specSha256, '512b1ef5acb4bb9d043a9dcd2be7750127798c4091bf19af7d85e556388a2f75');
+  assert.equal(inspected.specSha256, '203ac605af91592ff5d04068c4b32d75c7b3239b2af938ce588f736f9f0f3df5');
   assert.deepEqual(reviewedOperations.slice(0,2), inspected.candidate);
   assert.equal(inspected.candidate.length, 2);
   const obligations = obligationsAudit();

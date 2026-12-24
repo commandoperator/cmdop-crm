@@ -88,12 +88,12 @@ test('host navigation targets come only from registry, no raw anchors/hard redir
 
 test('mail settings links select only one supported read-only pane',()=>{
   const root = crmPaths.settings(project);
-  for (const pane of ['mailbox', 'team', 'sending']) {
+  for (const pane of ['mailbox', 'team', 'sending', 'scheme', 'stages', 'choices', 'sources', 'changes']) {
     const href = root + '?pane=' + pane;
     assert.equal(crmPaths.settings(project, pane), href);
     assert.equal(savedWorkspacePath(href), href);
   }
-  for (const invalid of ['', 'sources', 'stages', 'changes', 'choices', 'Team', 'team&pane=mailbox', 'team#more']) {
+  for (const invalid of ['', 'brands', 'Sources', 'Team', 'team&pane=mailbox', 'team#more']) {
     assert.throws(() => crmPaths.settings(project, invalid), TypeError);
     assert.equal(savedWorkspacePath(root + '?pane=' + invalid), null);
   }

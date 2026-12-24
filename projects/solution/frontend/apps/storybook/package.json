@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "dependencies": {
-    "@djangocfg/ui-core": "2.1.781",
+    "@djangocfg/ui-core": "2.1.783",
     "@reforms-crm/call-room": "workspace:*",
     "@reforms-crm/realty": "workspace:*",
     "@reforms-crm/conversations": "workspace:*",
@@ -14,7 +14,7 @@
     "react-dom": "19.2.7"
   },
   "devDependencies": {
-    "@djangocfg/typescript-config": "2.1.781",
+    "@djangocfg/typescript-config": "2.1.783",
     "@storybook/addon-a11y": "10.6.9",
     "@storybook/addon-designs": "12.0.0",
     "@storybook/addon-docs": "10.6.9",

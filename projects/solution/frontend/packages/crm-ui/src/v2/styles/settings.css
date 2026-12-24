@@ -9,6 +9,10 @@
   .v2-settings-icon[data-pane="mailbox"] { background: #0066cc; }
   .v2-settings-icon[data-pane="team"] { background: #5f5f64; }
   .v2-settings-icon[data-pane="sending"] { background: #1f7a35; }
+  .v2-scheme { max-width: 560px; }
+  .v2-scheme > svg { display: block; max-width: 100%; height: auto; }
+  .v2-scheme text { font-family: inherit; }
+  .v2-scheme-steps { margin: 0; padding-inline-start: 1.25rem; list-style: decimal; display: grid; gap: 6px; overflow-wrap: anywhere; }
   .v2-callout { padding: 10px 14px; border-radius: 10px; background: var(--v2-fill); }
   .v2-small { font-size: var(--font-size-base); }
   .v2-title-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }

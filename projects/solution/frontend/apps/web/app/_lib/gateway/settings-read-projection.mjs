@@ -1,7 +1,6 @@
 /**
- * Not served yet. No route or manifest entry. The proposed Django response
- * wraps SchemaSerializer in the authenticated tenant/project/viewer scope.
- * Only a strict GET can supply this response. Django still owns authorization.
+ * The Settings read as it may reach a browser (`sales/schema`): the authenticated tenant, project and viewer around known fields.
+ * Only a strict GET supplies it. Django still owns authorization.
  */
 import { z } from 'zod';
 import { boundedJson } from './scoped-json-read.mjs';

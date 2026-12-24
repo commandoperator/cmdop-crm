@@ -14,6 +14,7 @@ from api.settings.deploy import current
 if os.environ.get("CRM_STAGE") != "production":
     raise RuntimeError("The lead intake requires CRM_STAGE=production")
 deploy = current()
+_role = os.environ.get("CRM_INTAKE_DB_USER") or deploy.intake_db_user  # a second project has a process and a role of its own
 if not deploy.intake_db_user:
     raise RuntimeError("This deployment has no lead intake (Deploy.intake_db_user)")
 _password = Path("/run/secrets/intake_db_password").read_text().rstrip("\n")
@@ -35,7 +36,7 @@ config = DjangoConfig(
     secret_key=secrets.token_urlsafe(64),
     databases={"default": DatabaseConfig(
         engine="django.db.backends.postgresql", host=deploy.db_host, port=5432,
-        name=deploy.db_name, user=deploy.intake_db_user, password=_password,
+        name=deploy.db_name, user=_role, password=_password,
     )},
     redis_url=deploy.redis_url,
     password_login=False,

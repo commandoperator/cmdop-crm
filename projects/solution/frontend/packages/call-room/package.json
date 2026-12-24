@@ -10,7 +10,7 @@
     "test": "node --test test/*.test.ts"
   },
   "dependencies": {
-    "@djangocfg/ui-core": "2.1.781",
+    "@djangocfg/ui-core": "2.1.783",
     "lucide-react": "1.86.0"
   },
   "peerDependencies": {

@@ -40,7 +40,7 @@ MOVE_COLUMNS = CONVERT_COLUMNS | {("crm_sales_deal", c) for c in (
 MOVE_INSERTS = CONVERT_INSERTS | {"crm_sales_stagechange"}
 
 # `Deploy.intake_db_user`: it hands a lead to one function and asks another whether it would be stored. It reads and writes no table.
-INTAKE_DOORS = ("crm_intake_store", "crm_intake_ready")
+INTAKE_DOORS = ("crm_intake_store", "crm_intake_ready", "crm_intake_erase")
 
 
 def password(name):

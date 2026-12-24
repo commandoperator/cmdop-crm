@@ -514,6 +514,23 @@ class IntakeBinding(models.Model):
     project = models.ForeignKey("crm_access.Project", on_delete=models.PROTECT)
 
 
+class EraseRequest(models.Model):
+    """The site asks to erase the person of one lead, by its key: their account there is gone. Nothing happens by itself:
+    a person runs `erase_requested`, which shows what would go first. `crm_intake_erase` writes the row."""
+    class Outcome(models.TextChoices):
+        ERASED = "erased"
+        NO_LEAD = "no_lead"  # it never came; its key stays closed
+
+    project = models.ForeignKey("crm_access.Project", on_delete=models.PROTECT)
+    intake_key = models.CharField(max_length=200)
+    requested_at = models.DateTimeField()
+    done_at = models.DateTimeField(null=True, blank=True)
+    outcome = models.CharField(max_length=16, choices=Outcome.choices, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["project", "intake_key"], name="crm_sales_erase_once")]
+
+
 class Snooze(models.Model):
     """One person hides one item of their lists until a day ("remind me Monday").
 

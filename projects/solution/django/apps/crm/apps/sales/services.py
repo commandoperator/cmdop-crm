@@ -264,6 +264,17 @@ def record_intake(*, tenant_id, project_id, intake_key, received_at, name="", so
     return lead_id, outcome
 
 
+def request_erasure(*, tenant_id, project_id, intake_key):
+    """The lead intake's own door (migration 0024): remember that the site asks to erase this lead's person. True the first time."""
+    intake_key = _text(intake_key, required=True, limit=200)
+    with transaction.atomic(using=ALIAS), connections[ALIAS].cursor() as cursor:
+        cursor.execute("SELECT crm_intake_erase(%s, %s, %s)", [tenant_id, project_id, intake_key])
+        outcome = cursor.fetchone()[0]
+    if outcome == "unavailable":
+        raise AccessUnavailable()
+    return outcome == "asked"
+
+
 def prepare_reply(*, project_id, lead_id, subject, text, author):
     """Keep an answer somebody prepared beside a lead that is still new. True when it changed.
 

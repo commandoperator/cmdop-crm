@@ -1,20 +1,22 @@
-"""The workspace configuration read, outside the live URL and OpenAPI lists."""
+"""What Settings shows of a project's configuration: stages, choices, brands, lead sources and who changed them. Read only.
 
+It needs the project's Sales read grant and no mailbox: a business may work with leads before its mail is connected.
+"""
+
+from drf_spectacular.utils import extend_schema, extend_schema_field
 from rest_framework import serializers
 from rest_framework.exceptions import APIException, PermissionDenied
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 
 from apps.access.services import AccessUnavailable
-from apps.communications.registry import MailUnavailable
 from apps.crm.apps.sales.reads import get_sales_access, read_schema
 from apps.crm.apps.sales.settings_api import (
     SchemaBrandSerializer, SchemaChangeSerializer, SchemaChoiceSerializer, SchemaPipelineSerializer,
     SchemaSourceSerializer, SchemaStageSerializer,
 )
 
-from .workspace import read_workspace_inbox_access
-from .workspace_api import _WorkspaceReadView
+from .workspace_api import MailAccessErrorSerializer, MailAuthenticationErrorSerializer, PathBasedAutoSchema, _WorkspaceReadView
 
 MAX_RESPONSE_BYTES = 256 * 1024
 
@@ -90,6 +92,7 @@ class SettingsChangeSerializer(_VisibleFields, SchemaChangeSerializer):
         return "Team member" if not row.who or "@" in row.who else row.who
 
     @staticmethod
+    @extend_schema_field({"type": "object", "additionalProperties": {"type": "array", "items": {}, "minItems": 2, "maxItems": 2}})
     def get_changes(row) -> dict:
         fields = _HISTORY.get(row.subject)
         if fields is None or type(row.changes) is not dict:
@@ -125,19 +128,17 @@ class WorkspaceConfigurationSerializer(serializers.Serializer):
 
 def _read_configuration(*, user_id, tenant_id, project_id):
     """The workspace view holds the tenant and account locks through the final JWT check."""
-    workspace = dict(user_id=user_id, tenant_id=tenant_id, project_id=project_id)
     scope = dict(actor_id=user_id, tenant_id=tenant_id, project_id=project_id)
     try:
-        before = read_workspace_inbox_access(**workspace)
-        # read_schema checks the project's read grant before reading any configuration.
+        # The digest covers the account, the organization's policy and the grant, so a change while reading is seen.
+        before = get_sales_access(**scope)
         configuration = read_schema(**scope)
         payload = WorkspaceConfigurationSerializer({
             "tenantId": tenant_id, "projectId": project_id, "viewerId": user_id, "schema": configuration,
         }).data
-        get_sales_access(**scope)
-        if before != read_workspace_inbox_access(**workspace):
+        if before != get_sales_access(**scope):
             return None
-    except (AccessUnavailable, MailUnavailable):
+    except AccessUnavailable:
         # Finish the workspace session check inside the transaction, even on a rejected read.
         return None
     if len(JSONRenderer().render(payload)) > MAX_RESPONSE_BYTES:
@@ -153,3 +154,11 @@ class WorkspaceConfigurationView(_WorkspaceReadView):
         if data is None:
             raise PermissionDenied("Settings unavailable.")
         return Response(data)
+
+    get.schema = PathBasedAutoSchema()
+    get = extend_schema(
+        tags=["crm"],
+        operation_id="crm_workspace_configuration",
+        responses={200: WorkspaceConfigurationSerializer, 400: list[str], 401: MailAuthenticationErrorSerializer,
+                   403: MailAccessErrorSerializer, 406: MailAccessErrorSerializer, 503: MailAccessErrorSerializer},
+    )(get)

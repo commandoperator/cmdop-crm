@@ -11,12 +11,12 @@
     "**/*.css"
   ],
   "dependencies": {
-    "@djangocfg/api": "2.1.781",
-    "@djangocfg/i18n": "2.1.781",
-    "@djangocfg/ui-core": "2.1.781",
-    "@djangocfg/widget-chat": "0.1.98",
+    "@djangocfg/api": "2.1.783",
+    "@djangocfg/i18n": "2.1.783",
+    "@djangocfg/ui-core": "2.1.783",
+    "@djangocfg/widget-chat": "0.1.100",
     "@djangocfg/widget-kit": "0.1.32",
-    "@djangocfg/widget-media": "0.1.58",
+    "@djangocfg/widget-media": "0.1.59",
     "@reforms-crm/conversations": "workspace:*",
     "lucide-react": "1.86.0",
     "remark-gfm": "4.0.1",

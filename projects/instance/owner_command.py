@@ -12,7 +12,7 @@ import sys
 
 import deploy_facts  # chooses this instance's deployment
 
-COMMANDS = ("configure", "import_records", "erase_person")
+COMMANDS = ("configure", "import_records", "erase_person", "erase_requested", "removed_people")
 
 
 def main(argv):

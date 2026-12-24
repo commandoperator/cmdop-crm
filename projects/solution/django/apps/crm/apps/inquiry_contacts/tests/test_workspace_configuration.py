@@ -1,4 +1,4 @@
-"""It uses the real workspace JWT and PostgreSQL policy readers. No public URL is registered."""
+"""The Settings read uses the real workspace JWT and PostgreSQL policy readers."""
 
 from datetime import timedelta
 from unittest import SkipTest
@@ -8,8 +8,7 @@ from uuid import uuid4
 from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.db import connection
-from django.test import TestCase, override_settings
-from django.urls import path
+from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from rest_framework.test import APIRequestFactory
@@ -26,13 +25,6 @@ from apps.crm.apps.inquiry_contacts import workspace_configuration as configurat
 from apps.crm.apps.sales.models import Brand, FieldChoice, LeadSource, Pipeline, SchemaChange, Stage
 
 from .test_workspace import InboxFixture
-
-
-# Only the test client uses this URLconf. The normal host must still return 404.
-urlpatterns = [
-    path("apix/crm/tenants/<uuid:tenant_id>/projects/<uuid:project_id>/sales/schema/",
-         configuration.WorkspaceConfigurationView.as_view(), name="crm_workspace_configuration"),
-]
 
 
 class WorkspaceConfigurationFixture(InboxFixture):
@@ -104,7 +96,6 @@ class WorkspaceConfigurationTests(WorkspaceConfigurationFixture, TestCase):
         self.assertEqual([(row["who"], row["changes"]) for row in schema["changes"]],
                          [("Team member", {"weight": [50, 65]}), ("Team member", {})])
 
-    @override_settings(ROOT_URLCONF=__name__)
     def test_configuration_http_limits_each_account_to_its_project_and_honors_revocation(self):
         # A second fully authorized account in another project of the same tenant.
         other = get_user_model().objects.create_user(email="another@example.invalid", password=None)
@@ -140,15 +131,15 @@ class WorkspaceConfigurationTests(WorkspaceConfigurationFixture, TestCase):
         self.assertEqual(self.request().status_code, 403)
         self.assertEqual(self.request(url=other_url, token=other_token).status_code, 200)
 
-    def test_configuration_view_stays_unmounted_and_refuses_selectors_and_writes(self):
-        self.assertEqual(self.client.get(self.url, HTTP_HOST="localhost").status_code, 404)
+    def test_configuration_view_refuses_selectors_and_writes(self):
+        self.assertEqual(self.client.get(self.url, HTTP_HOST="localhost").status_code, 401)
         for method in ("post", "put", "patch", "delete", "head"):
             self.assertEqual(self.read(method=method).status_code, 405)
         for query in ("?history_limit=1", "?viewerId=other", "?format=json"):
             self.assertEqual(self.read(query=query).status_code, 400)
         self.assertEqual(self.read(accept="text/html").status_code, 406)
 
-    def test_configuration_view_requires_current_account_and_all_project_reads(self):
+    def test_configuration_view_requires_the_current_account_and_the_projects_sales_read(self):
         self.assertEqual(self.read(token="").status_code, 401)
         expired = AccessToken.for_user(self.user)
         expired["exp"] = 1
@@ -161,11 +152,9 @@ class WorkspaceConfigurationTests(WorkspaceConfigurationFixture, TestCase):
         self.grant(False)
         self.assertEqual(self.read().status_code, 403)
         self.grant(True)
-        self.directory(False)
-        self.assertEqual(self.read().status_code, 403)
-        self.directory(True)
+        # A project without a mailbox has leads and Settings too.
         self.mail_read(False)
-        self.assertEqual(self.read().status_code, 403)
+        self.assertEqual(self.read().status_code, 200)
 
     def test_configuration_view_rechecks_grant_even_without_a_policy_generation_change(self):
         original = configuration.read_schema

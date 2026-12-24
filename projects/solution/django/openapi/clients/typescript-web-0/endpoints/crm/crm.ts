@@ -56,6 +56,7 @@ import { SenderUnmuted } from "../../models/senderUnmuted.zod";
 import { ThreadDone } from "../../models/threadDone.zod";
 import { ThreadSender } from "../../models/threadSender.zod";
 import { ThreadSnooze } from "../../models/threadSnooze.zod";
+import { WorkspaceConfiguration } from "../../models/workspaceConfiguration.zod";
 import { WorkspaceInboxReceipt } from "../../models/workspaceInboxReceipt.zod";
 import { WorkspaceMailSettings } from "../../models/workspaceMailSettings.zod";
 import type { AffiliationChange } from "../../models/affiliationChange.zod";
@@ -7211,6 +7212,209 @@ export const useCrmSalesLeadStatus = <
     queryClient,
   );
 };
+export const getCrmWorkspaceConfigurationUrl = (
+  tenantId: string,
+  projectId: string,
+) => {
+  return `/apix/crm/tenants/${tenantId}/projects/${projectId}/sales/schema/`;
+};
+
+/**
+ * GET only. No request-supplied actor, history cursor or filters.
+ */
+export const crmWorkspaceConfiguration = async (
+  tenantId: string,
+  projectId: string,
+  options?: Parameters<typeof djangoFetch>[1],
+): Promise<WorkspaceConfiguration> => {
+  return djangoFetch<WorkspaceConfiguration>(
+    getCrmWorkspaceConfigurationUrl(tenantId, projectId),
+    {
+      ...options,
+      method: "GET",
+
+      schema: WorkspaceConfiguration,
+    },
+  );
+};
+
+export const getCrmWorkspaceConfigurationQueryKey = (
+  tenantId: string,
+  projectId: string,
+) => {
+  return [
+    `/apix/crm/tenants/${tenantId}/projects/${projectId}/sales/schema/`,
+  ] as const;
+};
+
+export const getCrmWorkspaceConfigurationQueryOptions = <
+  TData = Awaited<ReturnType<typeof crmWorkspaceConfiguration>>,
+  TError = ErrorType<string[] | MailAuthenticationError | MailAccessError>,
+>(
+  tenantId: string,
+  projectId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof crmWorkspaceConfiguration>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getCrmWorkspaceConfigurationQueryKey(tenantId, projectId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof crmWorkspaceConfiguration>>
+  > = ({ signal }) =>
+    crmWorkspaceConfiguration(tenantId, projectId, {
+      signal,
+      ...requestOptions,
+    });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      tenantId !== null &&
+      tenantId !== undefined &&
+      projectId !== null &&
+      projectId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof crmWorkspaceConfiguration>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type CrmWorkspaceConfigurationQueryResult = NonNullable<
+  Awaited<ReturnType<typeof crmWorkspaceConfiguration>>
+>;
+export type CrmWorkspaceConfigurationQueryError = ErrorType<
+  string[] | MailAuthenticationError | MailAccessError
+>;
+
+/** GET only. No request-supplied actor, history cursor or filters. */
+export function useCrmWorkspaceConfiguration<
+  TData = Awaited<ReturnType<typeof crmWorkspaceConfiguration>>,
+  TError = ErrorType<string[] | MailAuthenticationError | MailAccessError>,
+>(
+  tenantId: string,
+  projectId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof crmWorkspaceConfiguration>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof crmWorkspaceConfiguration>>,
+          TError,
+          Awaited<ReturnType<typeof crmWorkspaceConfiguration>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** GET only. No request-supplied actor, history cursor or filters. */
+export function useCrmWorkspaceConfiguration<
+  TData = Awaited<ReturnType<typeof crmWorkspaceConfiguration>>,
+  TError = ErrorType<string[] | MailAuthenticationError | MailAccessError>,
+>(
+  tenantId: string,
+  projectId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof crmWorkspaceConfiguration>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof crmWorkspaceConfiguration>>,
+          TError,
+          Awaited<ReturnType<typeof crmWorkspaceConfiguration>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** GET only. No request-supplied actor, history cursor or filters. */
+export function useCrmWorkspaceConfiguration<
+  TData = Awaited<ReturnType<typeof crmWorkspaceConfiguration>>,
+  TError = ErrorType<string[] | MailAuthenticationError | MailAccessError>,
+>(
+  tenantId: string,
+  projectId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof crmWorkspaceConfiguration>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** GET only. No request-supplied actor, history cursor or filters. */
+export function useCrmWorkspaceConfiguration<
+  TData = Awaited<ReturnType<typeof crmWorkspaceConfiguration>>,
+  TError = ErrorType<string[] | MailAuthenticationError | MailAccessError>,
+>(
+  tenantId: string,
+  projectId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof crmWorkspaceConfiguration>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getCrmWorkspaceConfigurationQueryOptions(
+    tenantId,
+    projectId,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const getCrmWorkspaceInboxAccessUrl = (
   tenantId: string,
   projectId: string,

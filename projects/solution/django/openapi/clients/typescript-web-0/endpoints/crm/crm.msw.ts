@@ -73,6 +73,7 @@ import type { ThreadSender } from "../../models/threadSender.zod";
 import type { ThreadSenderRequest } from "../../models/threadSenderRequest.zod";
 import type { ThreadSnooze } from "../../models/threadSnooze.zod";
 import type { ThreadSnoozeRequest } from "../../models/threadSnoozeRequest.zod";
+import type { WorkspaceConfiguration } from "../../models/workspaceConfiguration.zod";
 import type { WorkspaceInboxReceipt } from "../../models/workspaceInboxReceipt.zod";
 import type { WorkspaceMailSettings } from "../../models/workspaceMailSettings.zod";
 
@@ -121,6 +122,7 @@ import {
   getCrmSalesLeadsResponseMock,
   getCrmSelectedInquiryContactResponseMock,
   getCrmSelectedInquiryDraftResponseMock,
+  getCrmWorkspaceConfigurationResponseMock,
   getCrmWorkspaceInboxAccessResponseMock,
   getCrmWorkspaceInboxInquiriesResponseMock,
   getCrmWorkspaceInboxProjectsResponseMock,
@@ -182,6 +184,7 @@ export {
   getCrmSalesLeadConvertResponseMock,
   getCrmSalesLeadUnconvertResponseMock,
   getCrmSalesLeadStatusResponseMock,
+  getCrmWorkspaceConfigurationResponseMock,
   getCrmWorkspaceInboxAccessResponseMock,
   getCrmWorkspaceInboxInquiriesResponseMock,
   getCrmWorkspaceInboxSenderUnmuteResponseMock,
@@ -1991,6 +1994,36 @@ export const getCrmSalesLeadStatusMockHandler = (
   );
 };
 
+export const getCrmWorkspaceConfigurationMockHandler = (
+  overrideResponse?:
+    | WorkspaceConfiguration
+    | ((
+        info: Parameters<
+          HttpResponseResolver<{ tenantId: string; projectId: string }>
+        >[0],
+      ) => Promise<WorkspaceConfiguration> | WorkspaceConfiguration),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get<{ tenantId: string; projectId: string }>(
+    "*/apix/crm/tenants/:tenantId/projects/:projectId/sales/schema/",
+    async (
+      info: Parameters<
+        HttpResponseResolver<{ tenantId: string; projectId: string }>
+      >[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getCrmWorkspaceConfigurationResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getCrmWorkspaceInboxAccessMockHandler = (
   overrideResponse?:
     | WorkspaceInboxReceipt
@@ -2517,6 +2550,7 @@ export const getCrmMock = () => [
   getCrmSalesLeadConvertMockHandler(),
   getCrmSalesLeadUnconvertMockHandler(),
   getCrmSalesLeadStatusMockHandler(),
+  getCrmWorkspaceConfigurationMockHandler(),
   getCrmWorkspaceInboxAccessMockHandler(),
   getCrmWorkspaceInboxInquiriesMockHandler(),
   getCrmWorkspaceInboxSenderUnmuteMockHandler(),

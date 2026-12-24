@@ -1,15 +1,16 @@
 import { Button } from '@djangocfg/ui-core/components';
 import { RowButton } from './controls';
 import type { ReactNode } from 'react';
-import { History, Inbox, ListOrdered, ListTree, Mail, Send, Users } from 'lucide-react';
+import { History, Inbox, ListOrdered, ListTree, Mail, Send, Users, Workflow } from 'lucide-react';
 import { changeByline, ChoicesPane, SchemaChangesPane, SourcesPane, StagesPane, type SchemaState } from './schema-view';
+import { SchemePane } from './scheme';
 import { Monogram, V2Shell, initialsOf, type V2PhoneView, PhoneBack, useV2Labels } from './shell';
 import { ToolbarTitle } from '@djangocfg/ui-core/components';
 
 // CRM V2 Settings in the macOS System Settings rhythm: sections in the list, one pane on the right.
 // Secrets are never shown; a status is a dot plus its word; no fake green state.
 
-export type SettingsPane = 'mailbox' | 'team' | 'sending' | 'stages' | 'choices' | 'sources' | 'changes';
+export type SettingsPane = 'mailbox' | 'team' | 'sending' | 'scheme' | 'stages' | 'choices' | 'sources' | 'changes';
 
 /** `unknown`: the host could not read the mailbox state; nothing is claimed. */
 export type MailboxState = 'connected' | 'attention' | 'absent' | 'unknown';
@@ -83,11 +84,12 @@ export type MutedSenders = Readonly<{
   onUnmute: (id: string) => void;
 }>;
 
-const paneLabel: Record<SettingsPane, string> = { mailbox: 'Mailbox', team: 'Team', sending: 'Sending', stages: 'Stages', choices: 'Field choices', sources: 'Lead sources', changes: 'Changes' };
+const paneLabel: Record<SettingsPane, string> = { mailbox: 'Mailbox', team: 'Team', sending: 'Sending', scheme: 'How it works', stages: 'Stages', choices: 'Field choices', sources: 'Lead sources', changes: 'Changes' };
 const paneIcon: Record<SettingsPane, ReactNode> = {
   mailbox: <Mail aria-hidden size={16} />,
   team: <Users aria-hidden size={16} />,
   sending: <Send aria-hidden size={16} />,
+  scheme: <Workflow aria-hidden size={16} />,
   stages: <ListOrdered aria-hidden size={16} />,
   choices: <ListTree aria-hidden size={16} />,
   sources: <Inbox aria-hidden size={16} />,
@@ -110,6 +112,7 @@ export function SettingsDesk(props: SettingsDeskProps) {
     team: routes && routes.state !== 'ready' ? 'Not read'
       : !props.team ? 'Your account' : `${props.team.length} ${props.team.length === 1 ? 'member' : 'members'}`,
     sending: 'routes' in props ? 'By mailbox' : props.sending.sending === 'open' ? 'Review before every send' : 'Stopped',
+    scheme: props.schema?.state === 'ready' ? 'From a lead to a result' : 'Not read',
     stages: props.schema?.state === 'ready' ? `${props.schema.pipelines.length} ${props.schema.pipelines.length === 1 ? 'pipeline' : 'pipelines'}` : 'Not read',
     choices: props.schema?.state === 'ready' ? props.schema.fields.map((field) => field.label).join(', ') || 'No choices yet' : 'Not read',
     sources: props.schema?.state === 'ready' && props.schema.sources
@@ -155,6 +158,7 @@ export function SettingsDesk(props: SettingsDeskProps) {
           {pane === 'mailbox' || pane === 'sending' || pane === 'team'
             ? <MailPane {...props} />
             : !props.schema ? <p role="status">Settings unavailable.</p>
+            : pane === 'scheme' ? <SchemePane schema={props.schema} />
             : pane === 'stages' ? <StagesPane schema={props.schema} ownerName={props.ownerName} />
             : pane === 'choices' ? <ChoicesPane schema={props.schema} />
             : pane === 'sources' ? <SourcesPane schema={props.schema} />

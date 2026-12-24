@@ -4,7 +4,7 @@
     "title": "CRM API",
     "version": "1.0.0",
     "description": "RESTful API with modern architecture",
-    "x-cfg-version": "2.4.246",
+    "x-cfg-version": "2.4.250",
     "x-cfg-contract": "2.3.415"
   },
   "paths": {
@@ -4769,6 +4769,105 @@
         }
       }
     },
+    "/apix/crm/tenants/{tenant_id}/projects/{project_id}/sales/schema/": {
+      "get": {
+        "operationId": "crm_workspace_configuration",
+        "description": "GET only. No request-supplied actor, history cursor or filters.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "crm"
+        ],
+        "security": [
+          {
+            "jwtAuthWithLastLogin": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceConfiguration"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailAuthenticationError"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailAccessError"
+                }
+              }
+            },
+            "description": ""
+          },
+          "406": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailAccessError"
+                }
+              }
+            },
+            "description": ""
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailAccessError"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/apix/crm/tenants/{tenant_id}/projects/{project_id}/workspace/inbox/": {
       "get": {
         "operationId": "crm_workspace_inbox_access",
@@ -9078,6 +9177,150 @@
         "type": "string",
         "description": "* `open` - open\n* `stopped` - stopped"
       },
+      "SettingsBrand": {
+        "type": "object",
+        "description": "Select the approved subset before serialization, including for future engine fields.",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ]
+      },
+      "SettingsChange": {
+        "type": "object",
+        "description": "Select the approved subset before serialization, including for future engine fields.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "who": {
+            "type": "string",
+            "readOnly": true
+          },
+          "by": {
+            "$ref": "#/components/schemas/SettingsChangeByEnum"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "created": {
+            "type": "boolean"
+          },
+          "changes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {},
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "readOnly": true
+          },
+          "undone": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "at",
+          "by",
+          "changes",
+          "created",
+          "id",
+          "key",
+          "subject",
+          "undone",
+          "who"
+        ]
+      },
+      "SettingsChangeByEnum": {
+        "enum": [
+          "person",
+          "configuration",
+          "service"
+        ],
+        "type": "string",
+        "description": "* `person` - person\n* `configuration` - configuration\n* `service` - service"
+      },
+      "SettingsChoice": {
+        "type": "object",
+        "description": "Select the approved subset before serialization, including for future engine fields.",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled",
+          "field",
+          "key",
+          "label"
+        ]
+      },
+      "SettingsConfiguration": {
+        "type": "object",
+        "properties": {
+          "pipelines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SettingsPipeline"
+            }
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SettingsChoice"
+            }
+          },
+          "brands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SettingsBrand"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SettingsSource"
+            }
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SettingsChange"
+            }
+          }
+        },
+        "required": [
+          "brands",
+          "changes",
+          "choices",
+          "pipelines",
+          "sources"
+        ]
+      },
       "SettingsMailbox": {
         "type": "object",
         "description": "Inbox display objects expose only the fields declared for that state.",
@@ -9136,6 +9379,113 @@
           "since"
         ],
         "additionalProperties": false
+      },
+      "SettingsPipeline": {
+        "type": "object",
+        "description": "Select the approved subset before serialization, including for future engine fields.",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SettingsStage"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "stages"
+        ]
+      },
+      "SettingsSource": {
+        "type": "object",
+        "description": "Select the approved subset before serialization, including for future engine fields.",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string",
+            "nullable": true
+          },
+          "sender": {
+            "type": "string"
+          },
+          "replies": {
+            "type": "string"
+          },
+          "autopilot": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "excludedMarkets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "pipelineKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "autopilot",
+          "brand",
+          "enabled",
+          "excludedMarkets",
+          "key",
+          "name",
+          "pipelineKey",
+          "replies",
+          "sender"
+        ]
+      },
+      "SettingsStage": {
+        "type": "object",
+        "description": "Select the approved subset before serialization, including for future engine fields.",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "integer"
+          },
+          "ownerOnly": {
+            "type": "boolean"
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "deals": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "archived",
+          "deals",
+          "key",
+          "name",
+          "outcome",
+          "ownerOnly",
+          "weight"
+        ]
       },
       "SettingsViewer": {
         "type": "object",
@@ -9471,6 +9821,31 @@
         ],
         "type": "string",
         "description": "* `inbox` - inbox"
+      },
+      "WorkspaceConfiguration": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "viewerId": {
+            "type": "string"
+          },
+          "schema": {
+            "$ref": "#/components/schemas/SettingsConfiguration"
+          }
+        },
+        "required": [
+          "projectId",
+          "schema",
+          "tenantId",
+          "viewerId"
+        ]
       },
       "WorkspaceInboxReceipt": {
         "type": "object",

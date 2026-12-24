@@ -195,7 +195,7 @@ class OrganizationIsolationHTTPTests(TwoOrganizationsFixture, TestCase):
 
         # A mark and a conversion are writes with their own switches (`Deploy.lead_marks`, `lead_convert`, `deal_moves`) and their own tests.
         sales = [p for p in urls.sales_patterns() if "/sales/" in str(p.pattern) and not str(p.pattern).endswith(("/status/", "/convert/", "/attach/", "/convert/undo/", "/stage/", "/<int:change_id>/undo/", "/follow-up/"))]
-        self.assertEqual(len(sales), 5 if apps.is_installed("apps.crm.apps.sales") else 0)
+        self.assertEqual(len(sales), 6 if apps.is_installed("apps.crm.apps.sales") else 0)
         for item in sales:
             path = self.fill(str(item.pattern), self.team_b, self.team_b_project.pk)
             token = {"HTTP_AUTHORIZATION": f"Bearer {AccessToken.for_user(self.owner)}"}

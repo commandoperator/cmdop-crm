@@ -99,7 +99,7 @@ class AssistantGrants(unittest.TestCase):
 class IntakeGrants(unittest.TestCase):
     def test_it_has_two_functions_and_no_table(self):
         found = from_provision("intake_grants")("demo_intake").rstrip(";").split(";\n")
-        self.assertEqual([s for s in found if s.startswith("GRANT")], ["GRANT EXECUTE ON FUNCTION crm_intake_store, crm_intake_ready TO demo_intake"])
+        self.assertEqual([s for s in found if s.startswith("GRANT")], ["GRANT EXECUTE ON FUNCTION crm_intake_store, crm_intake_ready, crm_intake_erase TO demo_intake"])
         self.assertEqual(sum(s.startswith("REVOKE ALL") for s in found), 4)
 
 

@@ -36,6 +36,8 @@ export async function readPrivate(request, ids, path, subject, project, allowAft
     path === `/apix/crm/tenants/${ids[0]}/workspace/inbox/projects/` ||
     path === `/apix/crm/tenants/${ids[0]}/projects/${ids[1]}/workspace/inbox/inquiries/` ||
     path === `/apix/crm/tenants/${ids[0]}/projects/${ids[1]}/workspace/inbox/threads/` ||
+    // Settings: how Sales is set up in the project, only where Sales is on.
+    (process.env.CRM_WEB_SALES_HOST === "enabled" && path === `/apix/crm/tenants/${ids[0]}/projects/${ids[1]}/sales/schema/`) ||
     // V2 Settings: the viewer's own mailboxes in the project.
     path === `/apix/crm/tenants/${ids[0]}/projects/${ids[1]}/workspace/inbox/settings/` ||
     (ids.length === 3 && path === `/apix/crm/tenants/${ids[0]}/projects/${ids[1]}/workspace/inbox/threads/${ids[2]}/`) ||

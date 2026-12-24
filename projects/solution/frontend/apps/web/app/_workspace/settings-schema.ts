@@ -77,14 +77,16 @@ export function settingsSchema(raw: unknown, scope: Scope): SchemaState {
       }),
     };
   });
-  return { state: 'ready', pipelines, fields: grouped, brands, sources, changes };
+  // A project that uses none of these fields shows none of their names.
+  const used = grouped.some(field => field.choices.length > 0) ? grouped : [];
+  return { state: 'ready', pipelines, fields: used, brands, sources, changes };
 }
 
 type SettingsReads = SalesReadDependencies & Readonly<{
   configuration: (tenantId: string, projectId: string, options: SalesReadOptions) => Promise<unknown>;
 }>;
 
-/** No live transport until review. The workspace supplies all three reads and the authenticated identity. */
+/** The workspace supplies all three reads and the authenticated identity. */
 export async function readSettingsSchema(
   scope: SalesScope, signal: AbortSignal, reads: SettingsReads,
 ): Promise<SchemaState> {

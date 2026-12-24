@@ -4,7 +4,7 @@
   "private": true,
   "description": "Not published yet; the lockfile needs its name.",
   "dependencies": {
-    "@djangocfg/ui-core": "2.1.781",
+    "@djangocfg/ui-core": "2.1.783",
     "@reforms-crm/ui": "workspace:*",
     "lucide-react": "1.86.0"
   },

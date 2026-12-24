@@ -258,6 +258,12 @@ if apps.is_installed("apps.crm.apps.assistant"):
 
 # A consumer app (consumers/<id>) may ship its own routes as `ext_urls`; the core mounts them under
 # one prefix per consumer and imports nothing of theirs by name. They need native Sales, which they read.
+if apps.is_installed("apps.crm.apps.sales") and apps.is_installed("apps.crm.apps.inquiry_contacts"):
+    from .apps.inquiry_contacts.workspace_configuration import WorkspaceConfigurationView
+
+    urlpatterns.append(path("tenants/<uuid:tenant_id>/projects/<uuid:project_id>/sales/schema/",
+                            WorkspaceConfigurationView.as_view(), name="crm-workspace-configuration"))
+
 if apps.is_installed("apps.crm.apps.sales"):
     for _config in apps.get_app_configs():
         _consumer, _module = getattr(_config, "consumer_id", None), getattr(_config, "ext_urls", None)

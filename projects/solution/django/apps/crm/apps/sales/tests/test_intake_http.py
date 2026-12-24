@@ -1,4 +1,5 @@
 """The live path for new leads: signed, once, fixed, and quiet about the person."""
+import io
 import json
 from pathlib import Path
 import tempfile
@@ -8,6 +9,7 @@ from unittest.mock import patch
 from uuid import uuid4
 
 from django.apps import apps
+from django.core.management import CommandError, call_command
 from django.db import DatabaseError, IntegrityError, connection
 from django.test import Client, SimpleTestCase, TestCase, override_settings
 
@@ -16,8 +18,10 @@ if not apps.is_installed("apps.crm.apps.sales"):
 
 from apps.access.models import Project
 from apps.crm.apps.sales import intake_http
+from apps.crm.apps.sales.bulk_import import run
+from apps.crm.apps.sales.intake_actor import provision_intake_actor
 from apps.crm.apps.sales.intake_keys import read_keys, sign
-from apps.crm.apps.sales.models import EngineEvent, IntakeBinding, Lead
+from apps.crm.apps.sales.models import EngineEvent, EraseRequest, IntakeBinding, Lead
 from apps.crm.apps.sales.services import configure_lead_sources
 
 from .test_services import SalesServiceFixture
@@ -88,6 +92,71 @@ class LeadIntakeTests(SalesServiceFixture, TestCase):
             with override_settings(CRM_INTAKE_TENANT_ID=uuid4()):
                 self.assertEqual((self.answer(self.post(key="site-1", body=LEAD | {"key": "site-lead:18"})), health()), ((503, "retry"), False))
         self.assertEqual(Lead.objects.count(), self.before + 1)
+
+    def bind(self, project=None):
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT session_user")
+            role = cursor.fetchone()[0]
+        return IntakeBinding.objects.update_or_create(role=role, defaults={"project": project or self.project})
+
+    def erase(self, body=None, **more):
+        return self.answer(self.post(raw=json.dumps({"key": LEAD["key"]} if body is None else body).encode(), path="/intake/v1/erase", **more))
+
+    def carry_out(self, *more):
+        out = io.StringIO()
+        call_command("erase_requested", "--tenant", str(self.tenant.pk), "--project", str(self.project.pk), *more, stdout=out)
+        return out.getvalue()
+
+    def test_an_erase_request_waits_for_a_person_and_can_be_repeated(self):
+        self.assertEqual(self.erase(), (503, "retry"), "bound to nothing")
+        self.bind(Project.objects.create(tenant=self.tenant, enabled=True, display_name="Elsewhere"))
+        self.assertEqual(self.erase(), (503, "retry"), "bound to another project")
+        self.assertEqual(EraseRequest.objects.count(), 0)
+        self.bind()
+        self.post()
+        self.assertEqual([self.erase(), self.erase(), self.erase({"key": "site-lead:none"})], [(202, "asked"), (200, "replay"), (202, "asked")])
+        self.assertEqual(Lead.objects.get(intake_key=LEAD["key"]).name, "Avery Quinn", "nothing goes by itself")
+        said = self.carry_out()
+        self.assertIn("site-lead:17: 1 leads", said)
+        self.assertIn("nothing was kept", said)
+        self.assertNotIn("Avery", said)
+        self.assertEqual(Lead.objects.get(intake_key=LEAD["key"]).name, "Avery Quinn")
+        self.carry_out("--apply")
+        lead = Lead.objects.get(intake_key=LEAD["key"])
+        self.assertEqual((lead.name, lead.intake_email, lead.message, lead.details), ("", "", "", {}))
+        self.assertEqual(sorted(EraseRequest.objects.values_list("intake_key", "outcome")), [("site-lead:17", "erased"), ("site-lead:none", "no_lead")])
+        self.assertIn("nobody asked", self.carry_out("--apply"))
+
+    def test_a_key_that_was_erased_takes_no_lead_any_more(self):
+        self.bind()
+        self.erase()
+        with override_settings(CRM_INTAKE_DOOR=True):
+            self.assertEqual(self.answer(self.post()), (200, "replay"))
+        self.assertEqual(Lead.objects.count(), self.before)
+
+    def test_an_import_leaves_out_a_key_that_was_erased(self):
+        provision_intake_actor(tenant_id=self.tenant.pk, project_id=self.project.pk)
+        self.bind()
+        self.erase()
+        row = {"type": "lead", "source": "website", "received_at": LEAD["receivedAt"], "status": "new", "email": "avery@example.invalid"}
+        done = run(tenant_id=self.tenant.pk, project_id=self.project.pk, rows=[row | {"key": LEAD["key"]}, row | {"key": "site-lead:18"}], apply=True)
+        self.assertEqual((done.applied, done.counts["lead left out: its person asked to be erased"]), (True, 1))
+        self.assertEqual(list(Lead.objects.filter(intake_key__startswith="site-lead:").values_list("intake_key", flat=True)), ["site-lead:18"])
+
+    def test_an_erase_request_is_the_key_alone_and_signed(self):
+        self.bind()
+        self.assertEqual(self.erase(secret=NEXT), (401, "signature"))
+        for wrong in ({}, [], {"key": "a b"}, {"key": 5}, {"key": "site-lead:17", "name": "x"}):
+            with self.subTest(wrong=wrong):
+                self.assertEqual(self.erase(wrong), (422, "invalid"))
+        self.assertEqual(EraseRequest.objects.count(), 0)
+
+    def test_many_erase_requests_at_once_stop(self):
+        self.bind()
+        for n in range(3):
+            self.erase({"key": f"site-lead:{n}"})
+        with self.assertRaisesRegex(CommandError, "3 requests at once"):
+            self.carry_out("--limit", "2")
 
     def test_a_lead_arrives_once_with_its_event(self):
         self.assertEqual(self.answer(self.post()), (201, "stored"))

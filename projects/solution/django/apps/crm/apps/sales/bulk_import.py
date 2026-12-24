@@ -34,7 +34,7 @@ from apps.crm.apps.contacts.models import ContactChannel, ContactRestriction, Di
 from apps.crm.apps.contacts.restrictions import observe_restriction
 from apps.crm.apps.contacts.services import CommandConflict, VersionConflict, create_record
 
-from .models import IntakeActor, Lead, LeadSource
+from .models import EraseRequest, IntakeActor, Lead, LeadSource
 from .services import APPLIED, LEAD_STATUSES, prepare_reply, record_intake, set_lead_status
 
 _ROWS = UUID("b3c0f7a2-51d6-4a0c-9e6f-7d1f2a8c4e90")
@@ -131,6 +131,8 @@ def _lead(scope, row, sources):
     texts = {k: row.get(k) or "" for k in ("name", "email", "phone", "company", "form", "message",
                                                 "contact_channel", "contact_handle")}
     place = {k: scope[k] for k in ("tenant_id", "project_id")}
+    if EraseRequest.objects.using(ALIAS).filter(project_id=scope["project_id"], intake_key=str(row.get("key") or "")).exists():
+        return "lead left out: its person asked to be erased"
     lead_id, outcome = record_intake(**place, intake_key=row.get("key"), received_at=received_at, source=source,
                                      ad_consent=row.get("ad_consent"), details=row.get("details"),
                                      announce=False, **texts)

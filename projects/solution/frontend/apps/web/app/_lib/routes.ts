@@ -36,9 +36,10 @@ function afterQuery(after?: string): string {
 }
 
 /** Only panes wired to the hosted mail read can appear in a saved Settings URL. */
-type MailSettingsPane = 'mailbox' | 'team' | 'sending';
+type MailSettingsPane = 'mailbox' | 'team' | 'sending' | 'scheme' | 'stages' | 'choices' | 'sources' | 'changes';
+const settingsPanes: readonly unknown[] = ['mailbox', 'team', 'sending', 'scheme', 'stages', 'choices', 'sources', 'changes'];
 export function isMailSettingsPane(value: unknown): value is MailSettingsPane {
-  return value === 'mailbox' || value === 'team' || value === 'sending';
+  return settingsPanes.includes(value);
 }
 
 export function mailSettingsPane(params: URLSearchParams): MailSettingsPane | undefined {

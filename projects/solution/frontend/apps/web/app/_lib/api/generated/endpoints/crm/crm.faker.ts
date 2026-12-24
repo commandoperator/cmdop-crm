@@ -24,6 +24,7 @@ import { RestrictionStateStateEnum } from "../../models/restrictionStateStateEnu
 import { ReviewEnum } from "../../models/reviewEnum.zod";
 import { SalesLeadStatusEnum } from "../../models/salesLeadStatusEnum.zod";
 import { SendingEnum } from "../../models/sendingEnum.zod";
+import { SettingsChangeByEnum } from "../../models/settingsChangeByEnum.zod";
 import { SharedKindEnum } from "../../models/sharedKindEnum.zod";
 import { SourceCoverageEnum } from "../../models/sourceCoverageEnum.zod";
 import { UndoEnum } from "../../models/undoEnum.zod";
@@ -70,6 +71,7 @@ import type { ThreadSender } from "../../models/threadSender.zod";
 import type { ThreadSnooze } from "../../models/threadSnooze.zod";
 import type { UnavailableInquiryContact } from "../../models/unavailableInquiryContact.zod";
 import type { UnavailableInquiryDraft } from "../../models/unavailableInquiryDraft.zod";
+import type { WorkspaceConfiguration } from "../../models/workspaceConfiguration.zod";
 import type { WorkspaceInboxReceipt } from "../../models/workspaceInboxReceipt.zod";
 import type { WorkspaceMailSettings } from "../../models/workspaceMailSettings.zod";
 
@@ -1019,6 +1021,91 @@ export const getCrmSalesLeadStatusResponseMock = (
   status: faker.helpers.arrayElement(SalesLeadStatusEnum.options),
   version: faker.number.int({ min: 1 }),
   dealId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  ...overrideResponse,
+});
+
+export const getCrmWorkspaceConfigurationResponseMock = (
+  overrideResponse: Partial<Extract<WorkspaceConfiguration, object>> = {},
+): WorkspaceConfiguration => ({
+  tenantId: faker.string.uuid(),
+  projectId: faker.string.uuid(),
+  viewerId: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  schema: {
+    pipelines: Array.from(
+      { length: faker.number.int({ min: 1, max: 10 }) },
+      (_, i) => i + 1,
+    ).map(() => ({
+      key: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      stages: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => ({
+        key: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        outcome: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        weight: faker.number.int(),
+        ownerOnly: faker.datatype.boolean(),
+        archived: faker.datatype.boolean(),
+        deals: faker.number.int(),
+      })),
+    })),
+    choices: Array.from(
+      { length: faker.number.int({ min: 1, max: 10 }) },
+      (_, i) => i + 1,
+    ).map(() => ({
+      field: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      key: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      label: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      enabled: faker.datatype.boolean(),
+    })),
+    brands: Array.from(
+      { length: faker.number.int({ min: 1, max: 10 }) },
+      (_, i) => i + 1,
+    ).map(() => ({
+      key: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    })),
+    sources: Array.from(
+      { length: faker.number.int({ min: 1, max: 10 }) },
+      (_, i) => i + 1,
+    ).map(() => ({
+      key: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      brand: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+      sender: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      replies: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      autopilot: faker.datatype.boolean(),
+      enabled: faker.datatype.boolean(),
+      excludedMarkets: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+      pipelineKey: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    })),
+    changes: Array.from(
+      { length: faker.number.int({ min: 1, max: 10 }) },
+      (_, i) => i + 1,
+    ).map(() => ({
+      id: faker.number.int(),
+      at: faker.date.past().toISOString().slice(0, 19) + "Z",
+      who: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      by: faker.helpers.arrayElement(SettingsChangeByEnum.options),
+      subject: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      key: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      created: faker.datatype.boolean(),
+      changes: {
+        [faker.string.alphanumeric(5)]: Array.from(
+          { length: faker.number.int({ min: 2, max: 2 }) },
+          (_, i) => i + 1,
+        ).map(() => ({})),
+      },
+      undone: faker.datatype.boolean(),
+    })),
+  },
   ...overrideResponse,
 });
 

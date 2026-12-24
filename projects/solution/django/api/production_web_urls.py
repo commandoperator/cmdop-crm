@@ -31,6 +31,7 @@ def sales_patterns():
     """
     if not apps.is_installed("apps.crm.apps.sales"):
         return []
+    from apps.crm.apps.inquiry_contacts.workspace_configuration import WorkspaceConfigurationView
     from apps.crm.apps.sales import api
 
     project = prefix + "projects/<uuid:project_id>/"
@@ -38,6 +39,7 @@ def sales_patterns():
     found = [path(sales + tail, view.as_view(**read_only)) for tail, view in (
         ("access/", api.SalesAccessView), ("leads/", api.LeadCollectionView), ("leads/<uuid:lead_id>/", api.LeadDetailView),
         ("board/", api.BoardView), ("deals/<uuid:deal_id>/", api.DealDetailView),
+        ("schema/", WorkspaceConfigurationView),
     )]
     if current().lead_marks:
         found.append(path(sales + "leads/<uuid:lead_id>/status/",
