@@ -1,0 +1,62 @@
+/* @reforms-crm/conversations: the thread as a messenger and the reply dock. Same layer as the CRM
+   V2 sheets: above ui-core's components, below plain Tailwind utilities, so a class on an element still wins. Colours
+   only through ui-core tokens. The host's layout places the dock (its own pane, a phone screen); these rules are the
+   parts themselves. */
+@layer utilities.v2 {
+  :root {
+    --cv-bubble-in: color-mix(in oklab, var(--foreground) 5%, var(--background));
+    --cv-bubble-out: color-mix(in oklab, var(--primary) 9%, var(--background));
+  }
+  .cv-scroll { position: relative; overflow-y: auto; overscroll-behavior: contain; }
+  .cv-scroll:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+  .cv-messages { display: grid; gap: 14px; margin-top: 20px; }
+  .cv-message { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 4px 10px; align-items: start; }
+  .cv-message[data-mine] { grid-template-columns: minmax(0, 1fr); justify-items: end; }
+  /* A call: a centred row across both sides, never a bubble. */
+  .cv-event { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .cv-call { width: min(420px, 100%); }
+  .cv-avatar { padding-top: 6px; }
+  .cv-bubble { overflow-wrap: anywhere; width: fit-content; max-width: min(620px, 100%); padding: 9px 14px 11px; border-radius: 16px; background: var(--cv-bubble-in); }
+  .cv-message:not([data-mine]) .cv-bubble { border-top-left-radius: 6px; }
+  .cv-message[data-mine] .cv-bubble { border-top-right-radius: 6px; background: var(--cv-bubble-out); }
+  /* Chat: smaller bubbles, the time beside the name, the text right under it. */
+  .cv-messages[data-layout="chat"] { gap: 8px; }
+  .cv-messages[data-layout="chat"] .cv-bubble { max-width: min(520px, 85%); padding: 7px 12px 9px; }
+  .cv-messages[data-layout="chat"] .cv-body { margin-top: 2px; }
+  .cv-body { margin-top: 8px; white-space: pre-line; font-size: 1rem; line-height: 1.5; }
+  .cv-day { grid-column: 1 / -1; justify-self: center; margin: 6px 0 2px; font-size: 12px; font-weight: 600; color: var(--muted-foreground); }
+  .cv-delivery { grid-column: 1 / -1; justify-self: end; font-size: 12px; color: var(--muted-foreground); }
+  .cv-delivery[data-delivery="failed"] { color: var(--destructive); }
+  .cv-latest { position: sticky; bottom: 12px; left: 100%; float: right; margin-right: 12px; border-radius: 999px; }
+
+  .cv-dock { padding: 10px 32px 14px; border-top: 1px solid var(--divider, var(--border)); background: var(--background); }
+  .cv-dock > * { max-width: 696px; }
+  .cv-dock-rest { width: 100%; overflow-wrap: anywhere; justify-content: flex-start; border-radius: 18px; font-weight: 400; color: var(--muted-foreground); }
+  .cv-dock-envelope { overflow-wrap: anywhere; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 13px; }
+  .cv-editor { border: 1px solid var(--input, var(--border)); border-radius: 12px; background: var(--background); padding: 6px 10px; max-height: 40vh; overflow-y: auto; font-size: 16px; line-height: 1.45; }
+  .cv-editor:focus-within { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 25%, transparent); }
+  .cv-editor .ProseMirror { outline: none; }
+  .cv-editor .ProseMirror p { margin: 0; }
+  .cv-dock-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  .cv-dock-note { display: inline-flex; align-items: center; margin-right: auto; font-size: 12px; color: var(--muted-foreground); }
+  .cv-dock-review { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; font-size: 13px; }
+  .cv-dock[data-state="review"] { overflow: auto; max-height: 75dvh; overflow-wrap: anywhere; }
+  .cv-dock[data-state="review"] .cv-dock-actions { flex-wrap: wrap; }
+  .cv-dock-review dt { color: var(--muted-foreground); }
+  .cv-dock-exact { margin-top: 8px; padding: 10px 12px; max-height: 40vh; overflow: auto; border-radius: 12px; background: var(--cv-bubble-out); white-space: pre-wrap; font-size: 15px; line-height: 1.45; }
+  .cv-dock-off { font-size: 13px; color: var(--muted-foreground); }
+  /* The prepared drafts under the composer. */
+  .cv-drafts { display: grid; gap: 6px; margin-top: 8px; }
+  .cv-drafts-tones { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .cv-drafts-note { margin: 0; font-size: 12px; color: var(--muted-foreground); }
+  .cv-drafts-tones .cv-drafts-note { margin-left: auto; }
+  .cv-drafts-missing { margin: 0; padding: 6px 10px; border-radius: 8px; font-size: 12px; background: color-mix(in oklab, var(--warning, #f5a623) 16%, transparent); }
+  .cv-drafts-revise { display: flex; gap: 6px; align-items: center; }
+  .cv-drafts-revise input { flex: 1; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: transparent; font: inherit; font-size: 13px; }
+
+  @media (max-width: 760px) {
+    .cv-bubble { max-width: 100%; }
+    .cv-dock { padding: 8px 16px 10px; }
+    .cv-editor { max-height: 30dvh; }
+  }
+}

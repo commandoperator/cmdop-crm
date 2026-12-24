@@ -1,0 +1,8 @@
+# gitleaks dir . --config checks/gitleaks.toml
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Read by a person: a migration's name, a counter, and a test value that says what it is"
+regexTarget = "line"
+regexes = ["0002_knowledge_operator_grant", "expected_generation=", "strictly-a-synthetic-test-signing-secret"]

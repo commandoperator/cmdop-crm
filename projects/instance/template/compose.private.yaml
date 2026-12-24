@@ -1,0 +1,123 @@
+# Render with make crm-core-compose. The instance owns this file after init.
+# The database must already have its instance schema and restricted runtime role: make crm-core-provision-plan.
+name: crm-instance-{{network_name}}
+x-logging: &logging
+  driver: json-file
+  options: {max-size: 10m, max-file: "3"}
+x-process: &process
+  logging: *logging
+  restart: unless-stopped
+  user: "1000:1000"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pull_policy: never
+  labels: {traefik.enable: "false"}
+  tmpfs: ["/tmp:rw,nosuid,nodev,size=32m"]
+
+services:
+  postgres:
+    image: ${CRM_PG_IMAGE:?}
+    logging: *logging
+    restart: unless-stopped
+    mem_limit: 768m
+    pids_limit: 256
+    pull_policy: never
+    labels: {traefik.enable: "false"}
+    environment:
+      POSTGRES_DB: ${INSTANCE_DB:?}
+      POSTGRES_USER: "${INSTANCE_BOOTSTRAP:?}"
+    # No init password. An empty or unprepared volume must not bootstrap here.
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks:
+      backend:
+        aliases: ["${INSTANCE_DB_HOST:?}"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${INSTANCE_BOOTSTRAP:?}", "-d", "${INSTANCE_DB:?}"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+  cache:
+    image: ${CRM_CACHE_IMAGE:?}
+    logging: *logging
+    restart: unless-stopped
+    mem_limit: 192m
+    pids_limit: 256
+    pull_policy: never
+    labels: {traefik.enable: "false"}
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    tmpfs: ["/data:rw,nosuid,nodev,size=128m"]
+    networks:
+      backend:
+        aliases: ["${INSTANCE_CACHE_HOST:?}"]
+  django:
+    <<: *process
+    image: ${CRM_DJANGO_IMAGE:?}
+    mem_limit: 1g
+    pids_limit: 256
+    command: ["/opt/venv/bin/uvicorn", "api.asgi:application", "--host", "0.0.0.0", "--port", "8000"]
+    # Docker's own init is process 1, so that the check can end a uvicorn that stopped answering (api/healthwatch.py).
+    init: true
+    healthcheck:
+      test: ["CMD", "/opt/venv/bin/python", "-S", "-B", "/app/api/healthwatch.py", "http://${INSTANCE_DJANGO_HOST:?}:8000/internal/web-health/"]
+      interval: 15s
+      timeout: 10s
+      start_period: 60s
+    environment:
+      PYTHONPATH: /instance/django:/app
+      DJANGO_SETTINGS_MODULE: settings_web
+      CRM_STAGE: production
+      DB_POOL_MIN_SIZE: "2"
+      DB_POOL_MAX_SIZE: "20"
+      CRM_SMTP_HOST: ${CRM_SMTP_HOST:?}
+      CRM_SMTP_PORT: "${CRM_SMTP_PORT:-465}"
+      CRM_EMAIL_FROM: ${CRM_EMAIL_FROM:?}
+      # Registration is closed: SHA-256 of the addresses that may open an account.
+      CRM_INVITED_SHA256: ${INSTANCE_INVITED:-}
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=32m
+      - /app/staticfiles:uid=1000,gid=1000,size=8m
+      - /app/media:uid=1000,gid=1000,size=8m
+    secrets: [db_password, django_secret, smtp_username, smtp_password]
+    networks:
+      backend:
+        aliases: ["${INSTANCE_DJANGO_HOST:?}"]
+      egress: {}
+    depends_on:
+      postgres: {condition: service_healthy}
+      cache: {condition: service_started}
+  web:
+    <<: *process
+    image: ${CRM_WEB_IMAGE:?}
+    mem_limit: 1g
+    pids_limit: 256
+    command: ["/bin/sh", "-ec", 'export CRM_WEB_PROXY_VISITOR_SECRET="$$(cat /run/secrets/visitor_secret)"; exec pnpm --filter @reforms-crm/web start']
+    environment:
+      CRM_WEB_STAGE: production
+      CRM_WEB_PROFILE: "{{consumer_id}}"
+      CRM_WEB_PUBLIC_ORIGIN: ${INSTANCE_ORIGIN:?}
+      # Set by crm-core-compose: the instance's own organization, and Sales when crm-instance.json turns it on.
+      CRM_WEB_TENANT_ID: ${INSTANCE_TENANT:-}
+      CRM_WEB_SALES_HOST: ${INSTANCE_SALES_HOST:-}
+      CRM_WEB_LEAD_MARKS: ${INSTANCE_LEAD_MARKS:-}
+      CRM_WEB_LEAD_CONVERT: ${INSTANCE_LEAD_CONVERT:-}
+      CRM_WEB_DEAL_MOVES: ${INSTANCE_DEAL_MOVES:-}
+    secrets: [visitor_secret]
+    ports: ["127.0.0.1:${CRM_WEB_OPERATOR_PORT:?}:29561"]
+    networks: [backend, preview]
+    depends_on: [django]
+
+networks:
+  backend: {internal: true}
+  egress: {}
+  preview: {}
+volumes:
+  pgdata:
+    external: true
+    name: ${COMPOSE_PROJECT_NAME:?}-pgdata-v1
+secrets:
+  db_password: {file: "${INSTANCE_SECRETS:?}/db_password"}
+  django_secret: {file: "${INSTANCE_SECRETS:?}/django_secret"}
+  smtp_username: {file: "${INSTANCE_SECRETS:?}/smtp_username"}
+  smtp_password: {file: "${INSTANCE_SECRETS:?}/smtp_password"}
+  visitor_secret: {file: "${INSTANCE_SECRETS:?}/visitor_secret"}

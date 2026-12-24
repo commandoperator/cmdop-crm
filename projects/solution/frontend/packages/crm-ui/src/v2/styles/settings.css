@@ -1,0 +1,16 @@
+/* Settings in the System Settings rhythm: coloured pane icons in the list, a callout and member rows in the pane. */
+@layer utilities.v2 {
+  .v2-settings-row { grid-template-columns: 30px 1fr; align-items: center; gap: 12px; }
+  .v2-settings-row strong { display: block; font-weight: 600; }
+  .v2-settings-history > li { flex-wrap: wrap; row-gap: 4px; overflow-wrap: anywhere; }
+  .v2-settings-history .v2-history-main { flex: 1 1 15rem; }
+  .v2-settings-history .v2-history-side { max-width: 100%; }
+  .v2-settings-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: #fff; background: #5f5f64; }
+  .v2-settings-icon[data-pane="mailbox"] { background: #0066cc; }
+  .v2-settings-icon[data-pane="team"] { background: #5f5f64; }
+  .v2-settings-icon[data-pane="sending"] { background: #1f7a35; }
+  .v2-callout { padding: 10px 14px; border-radius: 10px; background: var(--v2-fill); }
+  .v2-small { font-size: var(--font-size-base); }
+  .v2-title-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .v2-member { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+}

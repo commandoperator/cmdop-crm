@@ -1,0 +1,36 @@
+/* The workspace sidebar (`WorkspaceSidebar` on ui-core's SourceList). Settings is pinned at the bottom without a band,
+   as in Mail: ui-core 2.1.739 `footerDivider={false}`, no rule here. */
+@layer utilities.v2 {
+  .v2-workspace { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* The open project's name, a button of the header's full width. Its text stays on the header's left edge. */
+  .v2-switcher { display: flex; align-items: center; gap: 8px; width: calc(100% + 16px); min-height: 36px; margin: 0 -8px; padding: 4px 8px;
+    border-radius: var(--radius-md); font: inherit; color: inherit; text-align: start; }
+  .v2-switcher:is(:hover, [data-state='open']) { background: color-mix(in oklab, currentColor 8%, transparent); }
+  .v2-switcher:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+  .v2-switcher > svg { flex: none; width: 14px; height: 14px; color: var(--v2-secondary); }
+  .v2-switcher:is(:hover, [data-state='open']) .v2-switcher-company { color: inherit; }
+  .v2-switcher-names { display: grid; flex: 1; min-width: 0; }
+  .v2-switcher-company { overflow: hidden; color: var(--v2-secondary); font-size: var(--font-size-sm); font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+  /* The menu is drawn outside the window, so only theme tokens reach it. */
+  .v2-switcher-menu { --menu-label-weight: 400; --menu-label-color: var(--muted-foreground); --menu-label-font-size: 0.75rem;
+    min-width: 220px; max-width: min(320px, calc(100vw - 32px)); max-height: min(60vh, var(--radix-dropdown-menu-content-available-height, 60vh)); overflow-y: auto; }
+  .v2-switcher-row { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .v2-count { color: var(--v2-secondary); font-variant-numeric: tabular-nums; font-size: var(--font-size-base); }
+
+  /* Phone (the menu address): places as grouped blocks, easy to scan and tap (44 px rows), hairlines between rows,
+     no lasting selection. */
+  @media (max-width: 760px) {
+    .v2-sidebar .mac-source-header { min-height: 0; padding: 32px 26px 12px; }
+    .v2-workspace { font-size: 1.75rem; font-weight: 700; }
+    .v2-switcher { min-height: 44px; }
+    .v2-switcher-menu [role='menuitem'] { min-height: 44px; }
+    .v2-sidebar .mac-source-body { padding: 0 16px; }
+    .v2-sidebar .mac-source-footer { margin: 24px 16px 32px; }
+    .v2-sidebar .mac-source-section + .mac-source-section { margin-top: 24px; }
+    .v2-sidebar .mac-source-heading { padding: 0 16px 6px; font-size: var(--font-size-sm); font-weight: 400; }
+    .v2-sidebar :is(.mac-source-section ul, ul.mac-source-footer) { gap: 0; padding: 0 0 0 4px; }
+    .v2-sidebar li + li .mac-source-item { border-top: 1px solid var(--v2-separator); border-radius: 0; }
+    .v2-sidebar .mac-source-item { min-height: 44px; padding: 0 14px 0 0; border-radius: 0; font-size: var(--font-size-lg); }
+    .v2-sidebar .mac-source-item[aria-current] { background: none; font-weight: 400; }
+  }
+}

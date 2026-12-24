@@ -1,0 +1,78 @@
+/* Loaded with the assistant's entry only (assistant.tsx). The chat's own rules style the Markdown of an answer. */
+@import "@djangocfg/widget-chat/styles";
+
+/* The panel stands beside V2 pages, outside the old previews' roles, so it names them itself. */
+.crm-assistant {
+  --crm-surface: var(--card);
+  --crm-ink: var(--foreground);
+  --crm-muted: var(--muted-foreground);
+  --crm-rule: var(--divider);
+  --crm-selected: var(--accent);
+}
+.crm-assistant .crm-meta { margin: 0; color: var(--crm-muted); font-size: 13px; line-height: 1.45; }
+/* Assistant panel : 420 px beside the page; an overlay below 1180 px; full screen on the phone. */
+.crm-assistant { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 24px; position: sticky; top: 0; max-height: 100vh; overflow-y: auto; }
+.crm-assistant h2 { font-size: 22px; font-weight: 650; margin: 0; }
+.crm-assistant h2 + .crm-meta { margin-top: -10px; }
+.crm-assistant h3 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+.crm-assistant-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.crm-assistant-tools { display: flex; gap: 2px; margin-left: auto; }
+.crm-assistant-sees { display: grid; gap: 6px; margin: 0; padding: 10px 12px; border: 1px solid var(--crm-rule); border-radius: 6px; font-size: 13px; }
+.crm-assistant-sees div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; }
+.crm-assistant-sees dt { color: var(--crm-muted); }
+.crm-assistant-sees dd { margin: 0; }
+.crm-assistant-log, .crm-assistant-suggestions, .crm-assistant-threads, .crm-assistant-steps { list-style: none; margin: 0; padding: 0; }
+.crm-assistant-log { display: flex; flex-direction: column; gap: 18px; }
+.crm-assistant-turn { display: flex; flex-direction: column; gap: 10px; }
+.crm-assistant-you p, .crm-assistant-answer > p { margin: 2px 0 0; line-height: 1.5; }
+.crm-assistant-markdown { min-width: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.crm-assistant-markdown a { text-decoration: underline; }
+/* The turns are an unmarked list; a list inside an answer has its numbers and dots again. A heading stays below the panel's own. */
+.crm-assistant-markdown ol { list-style: decimal; padding-left: 22px; }
+.crm-assistant-markdown ul { list-style: disc; padding-left: 22px; }
+.crm-assistant-markdown :is(h1, h2, h3, h4, h5, h6) { font-size: 15px; font-weight: 600; margin: 10px 0 4px; }
+.crm-assistant h2, .crm-assistant h3 { text-wrap: balance; }
+.crm-assistant-you { padding: 10px 12px; border-radius: 6px; background: var(--crm-selected); }
+.crm-assistant-steps { display: flex; flex-direction: column; gap: 4px; font-size: 13px; padding-left: 10px; border-left: 2px solid var(--crm-rule); }
+.crm-assistant-steps li[data-state="failed"] { font-weight: 600; }
+.crm-assistant-card { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--crm-rule); border-radius: 6px; background: var(--crm-surface); }
+.crm-assistant-card p { margin: 0; }
+.crm-assistant-warning { padding-left: 10px; border-left: 3px solid var(--crm-ink); font-weight: 600; font-size: 14px; }
+.crm-assistant-proposal { display: flex; flex-direction: column; gap: 10px; width: 100%; min-width: 0; }
+.crm-assistant-proposal .crm-assistant-draft { padding: 10px 12px; border-radius: 6px; background: var(--crm-selected); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.crm-assistant-proposal dl { display: grid; gap: 6px; margin: 0; }
+.crm-assistant-proposal dt { color: var(--crm-muted); font-size: 13px; }
+.crm-assistant-proposal dd { margin: 0; overflow-wrap: anywhere; }
+.crm-assistant-error, .crm-assistant-notice { margin: 0; padding: 10px 12px; border: 1px solid var(--crm-ink); border-radius: 6px; font-size: 14px; }
+.crm-assistant-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.crm-assistant-suggestions { display: flex; flex-direction: column; gap: 8px; }
+.crm-assistant-suggestions button, .crm-assistant-threads button {
+  width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--crm-rule); border-radius: 6px; background: var(--crm-surface); color: inherit; font: inherit; cursor: pointer;
+}
+.crm-assistant-suggestions button { justify-content: flex-start; white-space: normal; height: auto; }
+.crm-assistant-threads { display: flex; flex-direction: column; gap: 8px; }
+.crm-assistant-threads button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 2px;
+  white-space: normal;
+  min-width: 0;
+  height: auto;
+}
+.crm-assistant-composer { display: flex; flex-direction: column; gap: 6px; }
+.crm-assistant-composer label { font-size: 13px; font-weight: 600; }
+.crm-assistant-composer textarea { width: 100%; resize: vertical; padding: 10px 12px; border: 1px solid var(--crm-ink); border-radius: 6px; background: var(--crm-surface); color: inherit; font: inherit; }
+.crm-assistant-composer .crm-assistant-actions { justify-content: space-between; }
+.crm-assistant-attach { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 400 !important; }
+.crm-assistant-attach svg { width: 16px; height: 16px; }
+.crm-assistant-attach input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+@media (max-width: 768px) {
+  .crm-assistant { max-height: none; position: static; padding: 14px 16px 24px; }
+}
+
+/* Beside a page of the CRM: over its right edge, the whole screen on the phone. */
+.crm-assistant-dock { position: fixed; inset: 0 0 0 auto; z-index: 40; width: min(420px, 100vw); overflow-y: auto; border-left: 1px solid var(--divider); background: var(--background); color: var(--foreground); box-shadow: -12px 0 32px rgb(0 0 0 / 0.12); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.crm-assistant-dock > .crm-assistant { position: static; max-height: none; }
+@media (max-width: 768px) { .crm-assistant-dock { width: 100vw; border-left: 0; } }

@@ -1,0 +1,25 @@
+{
+  "name": "{{name}}",
+  "django_package": "{{package}}",
+  "django_app_label": "{{label}}",
+  "npm_scope": "{{scope}}",
+  "consumer_apps": [
+    "{{package}}.apps.ConsumerConfig"
+  ],
+  "replaces": [
+    "deployment-profiles"
+  ],
+  "deploy": {
+    "host": "crm.{{network_name}}.invalid",
+    "project_name": "{{name}} CRM",
+    "django_service": "{{network_name}}-crm-django",
+    "db_host": "{{network_name}}-crm-postgres",
+    "db_name": "{{package}}_production",
+    "db_users": {
+      "web": "{{package}}_web",
+      "mail": "{{package}}_mail",
+      "send": "{{package}}_send"
+    },
+    "redis_url": "redis://{{network_name}}-crm-cache:6379/0"
+  }
+}

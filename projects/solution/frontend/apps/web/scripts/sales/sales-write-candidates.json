@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "state": "S1C_SOURCE_ONLY_NOT_RUNTIME_APPROVED",
+  "description": "Only five exact versioned Sales commands; not a browser route, grant or runtime policy. Every effect awaits an independently reviewed human/session/grant/Origin+409 gate.",
+  "operations": [
+    {"operationId":"crm_sales_lead_status","method":"POST","path":"/apix/crm/tenants/{tenant_id}/projects/{project_id}/sales/leads/{lead_id}/status/","requestSchema":"LeadStatus","responseSchema":"LeadState"},
+    {"operationId":"crm_sales_lead_convert","method":"POST","path":"/apix/crm/tenants/{tenant_id}/projects/{project_id}/sales/leads/{lead_id}/convert/","requestSchema":"LeadConvert","responseSchema":"LeadState"},
+    {"operationId":"crm_sales_deal_stage","method":"POST","path":"/apix/crm/tenants/{tenant_id}/projects/{project_id}/sales/deals/{deal_id}/stage/","requestSchema":"StageMove","responseSchema":"DealState"},
+    {"operationId":"crm_sales_deal_stage_undo","method":"POST","path":"/apix/crm/tenants/{tenant_id}/projects/{project_id}/sales/deals/{deal_id}/stage-changes/{change_id}/undo/","requestSchema":"StageUndo","responseSchema":"DealState"},
+    {"operationId":"crm_sales_deal_follow_up","method":"PUT","path":"/apix/crm/tenants/{tenant_id}/projects/{project_id}/sales/deals/{deal_id}/follow-up/","requestSchema":"FollowUp","responseSchema":"DealState"}
+  ]
+}

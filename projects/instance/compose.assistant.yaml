@@ -1,0 +1,69 @@
+# Added by `crm_core.py compose` where crm-instance.json turns `assistant` on: the engine's worker and its gate
+# (projects/assistant). Four walls: the worker reaches the gate only; the gate reaches Django and the internet, never the
+# database; Django shares no network with the worker; nothing here has a port.
+x-part: &part
+  image: ${CRM_ASSISTANT_IMAGE:?}
+  pull_policy: never
+  restart: unless-stopped
+  user: "1000:1000"
+  read_only: true
+  init: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  labels: {traefik.enable: "false"}
+  logging:
+    driver: json-file
+    options: {max-size: 10m, max-file: "3"}
+services:
+  django:
+    secrets: [assistant_worker_key]
+    networks:
+      assistant-crm:
+        aliases: ["${INSTANCE_DJANGO_HOST:?}"]
+  web:
+    environment:
+      CRM_WEB_ASSISTANT: enabled
+  assistant-gate:
+    <<: *part
+    command: ["python", "-S", "-B", "/worker/gate.py"]
+    mem_limit: 192m
+    pids_limit: 128
+    environment:
+      ASSISTANT_CRM: http://${INSTANCE_DJANGO_HOST:?}:8000
+      ASSISTANT_CRM_HOST: ${INSTANCE_DJANGO_HOST:?}
+      ASSISTANT_MODELS: ${CRM_ASSISTANT_MODELS:?}
+    tmpfs: ["/tmp:rw,nosuid,nodev,noexec,size=8m"]
+    secrets: [assistant_provider_key]
+    networks: [assistant-crm, assistant-run, assistant-out]
+    depends_on: [django]
+  assistant-worker:
+    <<: *part
+    command: ["python", "-S", "-B", "/worker/worker.py"]
+    mem_limit: 1536m
+    pids_limit: 256
+    cpus: 2
+    environment:
+      ASSISTANT_GATE: http://assistant-gate:8080
+      ASSISTANT_COMMAND: '["/opt/engine/claude"]'
+      ASSISTANT_MODELS: ${CRM_ASSISTANT_MODELS:?}
+      # One answer at a time: the engine runs as the worker's own user, and a second one could read the first one's key.
+      ASSISTANT_THREADS: "1"
+    tmpfs: ["/tmp:rw,nosuid,nodev,noexec,size=256m"]
+    secrets: [assistant_worker_key]
+    networks: [assistant-run]
+    depends_on: [assistant-gate]
+networks:
+  # Without a gateway address the worker cannot reach the server itself either (Docker 28 and later).
+  assistant-run:
+    internal: true
+    driver_opts: {com.docker.network.bridge.gateway_mode_ipv4: isolated}
+  assistant-crm:
+    internal: true
+    driver_opts: {com.docker.network.bridge.gateway_mode_ipv4: isolated}
+  # A bridge made by hand with a fixed name and subnet: the server's firewall lets it reach the provider and nothing else.
+  assistant-out:
+    external: true
+    name: ${CRM_ASSISTANT_NETWORK:?}
+secrets:
+  assistant_worker_key: {file: "${INSTANCE_SECRETS:?}/assistant_worker_key"}
+  assistant_provider_key: {file: "${INSTANCE_SECRETS:?}/assistant_provider_key"}

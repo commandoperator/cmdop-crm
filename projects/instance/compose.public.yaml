@@ -1,0 +1,21 @@
+# Added to the instance's compose.private.yaml by `crm_core.py compose --public`. Rendering publishes nothing.
+# Traefik serves this one host over TLS. Another host, or a request without a path (OPTIONS *), matches no rule here.
+services:
+  web:
+    ports: !override []
+    networks: !override [backend, edge]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=${CRM_EDGE_NETWORK:?}"
+      - "traefik.http.routers.${INSTANCE_PROJECT:?}.rule=Host(`${INSTANCE_HOST:?}`) && PathPrefix(`/`)"
+      - "traefik.http.routers.${INSTANCE_PROJECT:?}.entrypoints=websecure"
+      - "traefik.http.routers.${INSTANCE_PROJECT:?}.tls=true"
+      - "traefik.http.routers.${INSTANCE_PROJECT:?}.service=${INSTANCE_PROJECT:?}"
+      # A CRM sits behind sign-in and stays out of search: on every answer, whatever the page says.
+      - "traefik.http.routers.${INSTANCE_PROJECT:?}.middlewares=${INSTANCE_PROJECT:?}-noindex"
+      - "traefik.http.middlewares.${INSTANCE_PROJECT:?}-noindex.headers.customresponseheaders.X-Robots-Tag=noindex, nofollow"
+      - "traefik.http.services.${INSTANCE_PROJECT:?}.loadbalancer.server.port=29561"
+networks:
+  edge:
+    external: true
+    name: ${CRM_EDGE_NETWORK:?}

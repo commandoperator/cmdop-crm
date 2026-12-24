@@ -1,0 +1,40 @@
+name: Checks
+on:
+  push: {branches: [main]}
+  pull_request:
+permissions: {contents: read}
+jobs:
+  django:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy: {matrix: {profile: [core, saas]}}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - run: docker compose -f checks/compose.yaml run --build --rm django
+        env: {CRM_DEV_PROFILE: "${{ matrix.profile }}"}
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - run: docker build -t crm-web projects/solution/frontend -f projects/solution/frontend/apps/web/Dockerfile
+      - run: docker run --rm --network none crm-web pnpm --filter @reforms-crm/web check
+  kit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - run: python3 -m unittest -q test_assistant
+        working-directory: projects/assistant
+      - run: python3 -m unittest -q test_provision test_instance_compose
+        working-directory: projects/instance
+      - run: docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/gitleaks/gitleaks:v8.30.0 dir /src --config /src/checks/gitleaks.toml --redact
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - run: docker compose up --build --detach
+      - run: curl --silent --show-error --fail --insecure --retry 20 --retry-delay 2 --retry-all-errors --output /dev/null --resolve crm.localhost:443:127.0.0.1 https://crm.localhost/auth
+      - run: docker compose logs
+        if: failure()

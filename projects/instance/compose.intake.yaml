@@ -1,0 +1,53 @@
+# Added to the instance's compose.private.yaml by `crm_core.py compose --intake`: the process that takes new leads from the
+# business's own site backend (apps/crm/apps/sales/intake_http.py). No port, no public route, no egress of its own.
+services:
+  intake:
+    image: ${CRM_DJANGO_IMAGE:?}
+    pull_policy: never
+    restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+    labels: {traefik.enable: "false"}
+    command: ["/opt/venv/bin/uvicorn", "api.asgi:application", "--host", "0.0.0.0", "--port", "8000"]
+    # Docker's own init is process 1, so that the check can end a uvicorn that stopped answering (api/healthwatch.py).
+    init: true
+    healthcheck:
+      test: ["CMD", "/opt/venv/bin/python", "-S", "-B", "/app/api/healthwatch.py", "http://${INSTANCE_INTAKE_HOST:?}:8000/intake/v1/health"]
+      interval: 15s
+      timeout: 10s
+      start_period: 60s
+    environment:
+      PYTHONPATH: /instance/django:/app
+      DJANGO_SETTINGS_MODULE: settings_intake
+      CRM_STAGE: production
+      DB_POOL_MIN_SIZE: "1"
+      DB_POOL_MAX_SIZE: "5"
+      CRM_INTAKE_HOST: ${INSTANCE_INTAKE_HOST:?}
+      CRM_INTAKE_TENANT_ID: ${INSTANCE_TENANT:?}
+      CRM_INTAKE_PROJECT_ID: ${CRM_INTAKE_PROJECT_ID:?}
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=32m
+      - /app/staticfiles:uid=1000,gid=1000,size=8m
+      - /app/media:uid=1000,gid=1000,size=8m
+    secrets: [intake_db_password, lead_intake_keys]
+    networks:
+      backend: {}
+      # Only this process and the site's backend: an internal bridge made for the two.
+      lead-bridge:
+        aliases: ["${INSTANCE_INTAKE_HOST:?}"]
+    depends_on:
+      postgres: {condition: service_healthy}
+networks:
+  lead-bridge:
+    external: true
+    name: ${CRM_INTAKE_NETWORK:?}
+secrets:
+  intake_db_password: {file: "${INSTANCE_SECRETS:?}/intake_db_password"}
+  lead_intake_keys: {file: "${INSTANCE_SECRETS:?}/lead_intake_keys"}

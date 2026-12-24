@@ -1,0 +1,61 @@
+/* The Desk's reader and inspector: the open conversation, its toolbar, the reply bar and, on the phone, the bottom
+   toolbar with a fixed Back strip. Also the plain toolbar of record details, which holds only the phone Back.
+   The messages and the reply dock come from @reforms-crm/conversations; the Desk's layout of them is here. */
+@layer utilities.v2 {
+  .v2-reader { display: flex; flex-direction: column; }
+  .v2-toolbar { border-bottom: 1px solid var(--v2-separator); }
+  .v2-toolbar .v2-desk-search { min-width: 0; }
+  /* Beside both navigation columns a desktop reader can be narrower than a phone. */
+  @media (min-width: 761px) {
+    .v2-reader:has(> .v2-toolbar:not(.v2-toolbar-plain)) { container: mail-reader / inline-size; }
+    @container mail-reader (max-width: 360px) {
+      .v2-reader .v2-thread, .v2-reader > .cv-dock { padding-inline: 12px; }
+      .v2-reader .cv-avatar { display: none; }
+      .v2-reader .cv-message { grid-template-columns: minmax(0, 1fr); }
+    }
+  }
+  .v2-thread { padding: 24px 32px 40px; max-width: 760px; }
+  .v2-thread h2 { font-size: 1.625rem; line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; }
+  .v2-phone-person { display: none; }
+  .v2-message-body { font-size: var(--font-size-lg); line-height: 1.5; white-space: pre-line; }
+  .v2-reply-bar { padding-top: 12px; }
+  .v2-reply-bar-top { padding-top: 0; margin-top: -12px; }
+  .v2-primary { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 10px; background: var(--v2-accent-fill); color: var(--primary-foreground); font-weight: 600; }
+  .v2-link { color: var(--v2-accent); }
+  .v2-phone-back, .v2-phone-reply { display: none; }
+
+  /* Inspector: when it is hidden the sender line stands in for it (window.css gives the reader its width). */
+  .v2-inspector { border-left: 1px solid var(--v2-separator); }
+  .v2-reader[data-person-inline] .v2-phone-person { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 14px; color: var(--v2-secondary); }
+  .v2-reader[data-person-inline] .v2-phone-person strong { color: var(--v2-ink); }
+
+  /* A plain toolbar holds only the phone back link: nothing to show at desktop widths. */
+  .v2-toolbar-plain { display: none; }
+
+  @media (max-width: 760px) {
+    .v2-phone-back { margin-left: -6px; }
+    /* z-index 3: the bar is its own stacking context, so it (and the fixed back link inside it) must sit above the top strip. */
+    .v2-toolbar { z-index: 3; order: 2; position: sticky; bottom: 0; margin-top: auto; padding: 10px 16px 24px; border: 0; border-top: 1px solid var(--v2-separator); background: var(--v2-window); }
+    /* The back link sits on a solid strip across the top, so scrolled text never shows through under it. */
+    .v2-toolbar .v2-back { position: fixed; top: 12px; left: 16px; z-index: 3; }
+    .v2-reader:has(> .v2-toolbar:not(.v2-toolbar-plain) .v2-back)::before { content: ""; position: fixed; inset: 0 0 auto; z-index: 2; height: 44px; background: var(--v2-window); }
+    .v2-toolbar .v2-phone-reply { display: inline-flex; order: -1; margin-right: auto; }
+    .v2-reader { padding-top: 44px; }
+    .v2-thread { padding: 12px 16px 24px; }
+    .v2-thread h2 { font-size: 1.625rem; }
+    .v2-phone-person { display: flex; flex-wrap: wrap; gap: 2px 6px; margin-top: 12px; color: var(--v2-secondary); }
+    .v2-phone-person strong { color: var(--v2-ink); }
+    .v2-reply-bar { display: none; }
+    /* With a reply dock (@reforms-crm/conversations) the phone reader is a messenger screen: one screen tall (dvh
+       follows the keyboard), the thread scrolls inside it, the dock and then the bottom bar sit under it. Sticky would
+       not hold: the pane clips its overflow. */
+    .v2-reader:has(> .cv-dock) { height: 100dvh; }
+    .v2-split .v2-reader:has(> .cv-dock) > .v2-pane-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+    .v2-reader > .cv-dock { order: 1; }
+    .v2-reader:has(> .cv-dock) > .v2-toolbar { position: static; margin-top: 0; }
+    /* Record details: the plain toolbar is the top Back row, not a bottom bar. */
+    .v2-toolbar-plain { display: flex; position: static; order: 0; margin-top: 0; border: 0; background: none; padding: 8px 16px 0; min-height: 0; }
+    .v2-toolbar-plain .v2-back { position: static; }
+    .v2-reader:has(.v2-toolbar-plain) { padding-top: 0; }
+  }
+}

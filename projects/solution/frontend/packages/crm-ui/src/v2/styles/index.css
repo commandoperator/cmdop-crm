@@ -1,0 +1,21 @@
+/* CRM V2 styles: Apple design language on ui-core's macOS kit. An optional section can load this sheet before ui-core.
+   Declare the same Tailwind layer order first so mac-source cannot override the phone layout in that case.
+
+   Layers. Element resets sit in Tailwind's `base`, so every utility and every ui-core component beats them. Everything
+   else sits in `utilities.v2`, by choice: above every ui-core component rule (its macOS kit included, wherever ui-core
+   puts it: nested `utilities.components` up to 2.1.738, plain `components` from 2.1.739) and below plain Tailwind
+   utilities, so a class on an element still wins. In the kit's own layer, source order would decide, and the bundler
+   owns that. `--v2-*` names alias ui-core tokens and never carry colours of their own. Theme: `.dark` on <html>. */
+@layer properties, theme, base, components, utilities;
+@import "./resets.css";
+@import "./tokens.css";
+@import "./columns.css";
+@import "./window.css";
+@import "./projects.css";
+@import "./sidebar.css";
+@import "./list.css";
+@import "./reader.css";
+@import "./record.css";
+@import "./status.css";
+@import "./brief.css";
+@import "./settings.css";

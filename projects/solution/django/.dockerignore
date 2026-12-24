@@ -1,0 +1,13 @@
+.venv
+.env
+.env.*
+**/__pycache__
+**/*.pyc
+media
+staticfiles
+# Credential boundary: recursive dotenv, secrets and keys.
+**/.env
+**/.env.*
+**/*.secrets
+**/*.pem
+**/*.key

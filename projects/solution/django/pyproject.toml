@@ -1,0 +1,22 @@
+[project]
+name = "reforms-crm-django"
+version = "0.1.0"
+description = "The CRM's Django"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    # Published framework; lock via the shared update workflow, never local paths.
+    "django-cfg[full,realtime]",
+    # Security floor GHSA-6q48-6c7w-9gw2 / PYSEC-2026-4320.
+    # The transitive bundle is used by HTTPS clients; never roll below this.
+    "certifi>=2026.10.19",
+    # Floors for transitive packages with a known advisory.
+    "opentelemetry-api>=1.45.2",  # traceparent/tracestate DoS; no public tracing admission.
+    "geopy>=2.5.0",  # bound malformed Point coordinate strings before regex.
+    "pytest>=9.0.3",  # Unix multi-user tmpdir symlink safety (test tool only).
+    "tablib>=3.10.0",  # prevent HTML dataset-title XSS; LaTeX export remains held.
+    "uvicorn[standard]>=0.53,<1.0",
+]
+
+[tool.uv]
+package = false

@@ -1,0 +1,90 @@
+# The whole CRM on invented data: `docker compose up --build`, then https://crm.localhost (see README.md).
+# For trying it out only. It prints sign-in codes to the log and trusts a certificate made on the spot.
+name: crm-demo
+x-django: &django
+  build: projects/solution/django
+  image: crm-demo-django
+  user: "1000:1000"
+  environment: &settings
+    PYTHONPATH: /instance/django:/app
+    DJANGO_SETTINGS_MODULE: settings_demo
+    CRM_STAGE: production
+    CRM_SMTP_HOST: smtp.invalid
+    CRM_EMAIL_FROM: crm@example.com
+    # Registration is closed: only an invited address gets a code. This is the SHA-256 of owner@example.com.
+    CRM_INVITED_SHA256: c8cd3c6427301eaf6665bccacd65ddb614527acc843a15463e3faba57124c351
+  volumes: &files
+    - secrets:/run/secrets:ro
+    - state:/state
+    - ./demo:/instance:ro
+    - ./projects/instance/provision.py:/opt/crm/provision.py:ro
+    - ./projects/docker/web-production/runtime-role.sql:/opt/crm/runtime-role.sql:ro
+  tmpfs: ["/tmp", "/app/staticfiles:uid=1000,gid=1000", "/app/media:uid=1000,gid=1000"]
+  networks: [inside]
+services:
+  # Makes the passwords of this copy once. They stay in a Docker volume and are never the same for two people.
+  setup:
+    <<: *django
+    user: "0:0"
+    volumes: ["secrets:/run/secrets", "state:/state", "./demo:/instance:ro"]
+    command: ["/opt/venv/bin/python", "-B", "/instance/setup.py"]
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: example_crm_bootstrap
+      POSTGRES_DB: example_crm
+      POSTGRES_PASSWORD_FILE: /run/secrets/bootstrap_password
+    volumes: ["secrets:/run/secrets:ro", "database:/var/lib/postgresql/data"]
+    networks: {inside: {aliases: [example-crm-postgres]}}
+    depends_on: {setup: {condition: service_completed_successfully}}
+    healthcheck: {test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "example_crm_bootstrap", "-d", "example_crm"], interval: 2s, retries: 60}
+  cache:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    networks: {inside: {aliases: [example-crm-cache]}}
+  provision:
+    <<: *django
+    command: ["/opt/venv/bin/python", "-B", "/opt/crm/provision.py"]
+    depends_on: {postgres: {condition: service_healthy}}
+  seed:
+    <<: *django
+    command: ["/opt/venv/bin/python", "-B", "/instance/seed.py"]
+    depends_on: {provision: {condition: service_completed_successfully}}
+  django:
+    <<: *django
+    init: true
+    command: ["/opt/venv/bin/uvicorn", "api.asgi:application", "--host", "0.0.0.0", "--port", "8000"]
+    environment: {<<: *settings, DB_POOL_MIN_SIZE: "1", DB_POOL_MAX_SIZE: "10"}
+    networks: {inside: {aliases: [example-crm-django]}}
+    depends_on: {seed: {condition: service_completed_successfully}, cache: {condition: service_started}}
+    healthcheck:
+      test: ["CMD", "/opt/venv/bin/python", "-S", "-B", "/app/api/healthwatch.py", "http://example-crm-django:8000/internal/web-health/"]
+      interval: 15s
+      timeout: 10s
+      start_period: 60s
+      start_interval: 2s
+  web:
+    build: {context: projects/solution/frontend, dockerfile: apps/web/Dockerfile}
+    image: crm-demo-web
+    command: ["sh", "-ec", 'export CRM_WEB_PROXY_VISITOR_SECRET="$$(cat /run/secrets/visitor_secret)" CRM_WEB_TENANT_ID="$$(cat /state/organization)"; exec pnpm --filter @reforms-crm/web start']
+    environment:
+      CRM_WEB_STAGE: production
+      CRM_WEB_PROFILE: saas
+      CRM_WEB_PUBLIC_ORIGIN: https://crm.localhost
+      CRM_WEB_SALES_HOST: enabled
+      CRM_WEB_LEAD_MARKS: enabled
+    volumes: ["secrets:/run/secrets:ro", "state:/state:ro"]
+    networks: [inside]
+    depends_on: {django: {condition: service_healthy}}
+  proxy:
+    image: caddy:2-alpine
+    command: ["caddy", "reverse-proxy", "--from", "https://crm.localhost", "--to", "web:29561", "--internal-certs"]
+    ports: ["127.0.0.1:443:443"]
+    networks: [inside]
+    depends_on: [web]
+networks:
+  inside: {}
+volumes:
+  secrets: {}
+  state: {}
+  database: {}

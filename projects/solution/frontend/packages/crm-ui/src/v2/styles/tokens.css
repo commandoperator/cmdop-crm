@@ -1,0 +1,19 @@
+/* Aliases of ui-core theme tokens (macOS preset): one value per role, light and dark come from the preset. On :root,
+   not the window: dialogs render in a portal outside it and lost every alias (no hairlines, ink labels in Review). */
+@layer utilities.v2 {
+  :root {
+    --v2-window: var(--background);
+    --v2-sidebar: var(--sidebar-background);
+    --v2-ink: var(--foreground);
+    --v2-secondary: var(--muted-foreground);
+    --v2-tertiary: var(--border);
+    --v2-separator: var(--divider);
+    --v2-fill: var(--muted);
+    --v2-accent: var(--primary);
+    --v2-accent-fill: var(--primary);
+    --v2-accent-strong: var(--accent-foreground);
+    --v2-selected: var(--accent);
+    --v2-nav-selected: var(--sidebar-accent);
+    --v2-monogram: var(--muted-foreground);
+  }
+}

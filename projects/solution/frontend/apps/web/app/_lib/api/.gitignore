@@ -1,0 +1,3 @@
+# django-cfg generator: interrupted stage/swap folders, never committed
+.*.djcfg-stage-*/
+.*.djcfg-old-*/

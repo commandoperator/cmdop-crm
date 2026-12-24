@@ -1,0 +1,50 @@
+{
+  "name": "@reforms-crm/web",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --port 29561",
+    "check": "tsc --noEmit && node --test scripts/deployment/*.test.mjs && node --import ./scripts/core-test-profiles.mjs --test scripts/r6/*.test.mjs scripts/sales/*.test.mjs",
+    "build": "next build",
+    "start": "next start --hostname 0.0.0.0 --port 29561"
+  },
+  "dependencies": {
+    "@djangocfg/analytics": "2.1.781",
+    "@djangocfg/api": "2.1.781",
+    "@djangocfg/devtools": "2.1.781",
+    "@djangocfg/i18n": "2.1.781",
+    "@djangocfg/layouts": "2.1.781",
+    "@djangocfg/nextjs": "2.1.781",
+    "@djangocfg/realtime": "2.1.781",
+    "@djangocfg/ui-core": "2.1.781",
+    "@faker-js/faker": "10.6.0",
+    "@hookform/resolvers": "^5.2.2",
+    "@reforms-crm/deployment-profiles": "workspace:*",
+    "@reforms-crm/ui": "workspace:*",
+    "@tanstack/react-query": "5.108.4",
+    "consola": "^3.4.2",
+    "lucide-react": "1.86.0",
+    "moment": "^2.30.1",
+    "msw": "3.0.8",
+    "next": "16.4.5",
+    "next-intl": "^4.9.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-ga4": "^2.1.0",
+    "react-hook-form": "^7.69.0",
+    "sonner": "^2.0.7",
+    "zod": "4.6.7",
+    "zustand": "^5.0.0"
+  },
+  "devDependencies": {
+    "@djangocfg/typescript-config": "2.1.781",
+    "@tailwindcss/postcss": "^4.3.4",
+    "@types/node": "^25.9.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "postcss": "^8.5.32",
+    "tailwindcss": "^4.3.4",
+    "tailwindcss-animate": "^1.0.7",
+    "typescript": "5.9.3"
+  }
+}

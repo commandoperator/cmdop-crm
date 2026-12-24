@@ -1,0 +1,46 @@
+# Added to the instance's compose.private.yaml by `crm_core.py compose --provision`, for one run before each start.
+# The database process and `provision` read the bootstrap password; `provision` alone also reads the owner's.
+services:
+  postgres:
+    environment:
+      # Used only when the volume is empty. A prepared volume keeps its own password.
+      POSTGRES_PASSWORD_FILE: /run/secrets/bootstrap_password
+    secrets: [bootstrap_password]
+  provision:
+    image: ${CRM_DJANGO_IMAGE:?}
+    mem_limit: 1g
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+    pull_policy: never
+    labels: {traefik.enable: "false"}
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: "no"
+    command: ["/opt/venv/bin/python", "-B", "/opt/crm/provision.py"]
+    environment:
+      PYTHONPATH: /instance/django:/app
+      DJANGO_SETTINGS_MODULE: settings_web
+      CRM_STAGE: production
+      CRM_SMTP_HOST: ${CRM_SMTP_HOST:?}
+      CRM_SMTP_PORT: "${CRM_SMTP_PORT:-465}"
+      CRM_EMAIL_FROM: ${CRM_EMAIL_FROM:?}
+      CRM_WORKSPACE_OWNER_SHA256: ${CRM_WORKSPACE_OWNER_SHA256:-}
+    volumes:
+      - ${INSTANCE_CORE:?}/projects/instance/provision.py:/opt/crm/provision.py:ro
+      - ${INSTANCE_CORE:?}/projects/instance/owner_command.py:/opt/crm/owner_command.py:ro
+      - ${INSTANCE_CORE:?}/projects/docker/web-production/runtime-role.sql:/opt/crm/runtime-role.sql:ro
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=32m
+      - /app/staticfiles:uid=1000,gid=1000,size=8m
+      - /app/media:uid=1000,gid=1000,size=8m
+    secrets: [bootstrap_password, owner_password, db_password, django_secret, smtp_username, smtp_password]
+    networks: [backend]
+    depends_on:
+      postgres: {condition: service_healthy}
+secrets:
+  bootstrap_password: {file: "${INSTANCE_SECRETS:?}/bootstrap_password"}
+  owner_password: {file: "${INSTANCE_SECRETS:?}/owner_password"}

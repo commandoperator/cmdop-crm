@@ -1,0 +1,8 @@
+/* Element resets inside V2 surfaces. In Tailwind's `base`, below every utility and ui-core rule: in `utilities.v2` they
+   beat ui-core's kit and wiped the sidebar selection and item padding. */
+@layer base {
+  :where(.v2-desk) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+  :where(.v2-desk) button:disabled { cursor: default; }
+  :where(.v2-desk) :where(h1, h2, h3, p, ul, ol) { margin: 0; padding: 0; }
+  :where(.v2-desk) :where(ul, ol) { list-style: none; }
+}

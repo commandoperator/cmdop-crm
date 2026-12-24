@@ -1,0 +1,11 @@
+**/node_modules
+**/.next
+**/storybook-static
+**/coverage
+**/.env
+**/.env.*
+**/*.tsbuildinfo
+# Credential boundary: secrets and keys.
+**/*.secrets
+**/*.pem
+**/*.key

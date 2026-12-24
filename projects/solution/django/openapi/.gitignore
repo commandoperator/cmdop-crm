@@ -1,0 +1,4 @@
+# django-cfg generator: spec cache and interrupted stage/swap folders, never committed
+.cache/
+.*.djcfg-stage-*/
+.*.djcfg-old-*/

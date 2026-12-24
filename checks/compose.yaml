@@ -1,0 +1,29 @@
+# Django's tests on a throwaway PostgreSQL, from the root of this repository:
+#   docker compose -f checks/compose.yaml run --build --rm django
+#   docker compose -f checks/compose.yaml down
+# CRM_DEV_PROFILE=saas runs them with the example app of a business.
+name: crm-checks
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: {POSTGRES_USER: crm, POSTGRES_DB: crm, POSTGRES_HOST_AUTH_METHOD: trust}
+    tmpfs: [/var/lib/postgresql/data]
+    networks: [inside]
+    healthcheck: {test: [CMD, pg_isready, -h, 127.0.0.1, -U, crm], interval: 1s, retries: 60}
+  django:
+    build: ../projects/solution/django
+    environment:
+      CRM_STAGE: test
+      CRM_DEV_PROFILE: ${CRM_DEV_PROFILE:-core}
+      DJANGO_SETTINGS_MODULE: api.settings.test_postgres
+    networks: [inside]
+    depends_on: {postgres: {condition: service_healthy}}
+    command:
+      - sh
+      - -ec
+      - |
+        /opt/venv/bin/python -B manage.py makemigrations --check --dry-run crm_access crm_contacts crm_sales crm_assistant crm_communications crm_inquiry_contacts crm_calls
+        /opt/venv/bin/python -B manage.py test apps --noinput
+        DJANGO_SETTINGS_MODULE=api.settings.test /opt/venv/bin/python -B manage.py test tests --noinput
+networks:
+  inside: {internal: true}

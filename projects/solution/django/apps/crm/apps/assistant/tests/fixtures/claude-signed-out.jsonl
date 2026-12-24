@@ -1,0 +1,2 @@
+{"type": "system", "subtype": "init", "session_id": "5b1c9e2a-7f3d-4c8e-9a61-0d2e4f6a8b10", "tools": ["mcp__crm__read_obligations", "mcp__crm__read_thread"], "model": "example-model", "cwd": "/srv/example/run"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "Not logged in"}]}, "error": "authentication_failed", "session_id": "5b1c9e2a-7f3d-4c8e-9a61-0d2e4f6a8b10"}

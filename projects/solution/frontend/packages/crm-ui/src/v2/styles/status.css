@@ -1,0 +1,11 @@
+/* Status marks shared by every family: the dot and its tones, and an inline status line. */
+@layer utilities.v2 {
+  .v2-status { display: flex; align-items: center; gap: 7px; margin-top: 8px; color: var(--v2-secondary); }
+  .v2-status-inline { display: inline-flex; align-items: center; gap: 6px; color: var(--v2-secondary); font-size: var(--font-size-base); }
+  .v2-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--v2-tertiary); }
+  .v2-dot-accent { background: var(--v2-accent); }
+  .v2-dot[data-tone="new"] { background: var(--v2-accent-fill); }
+  .v2-dot[data-tone="done"] { background: var(--success); }
+  .v2-dot[data-tone="wait"] { background: var(--warning); }
+  .v2-dot[data-tone="stop"] { background: var(--destructive); }
+}

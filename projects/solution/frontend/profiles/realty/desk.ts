@@ -1,0 +1,21 @@
+export const realtyDesk = {
+  brand: 'Realty CRM',
+  workspace: 'Real estate desk',
+  project: 'Harbor Realty',
+  view: 'Advisor follow-up',
+  inquiry: 'Buyer viewing inquiry',
+  contextLabel: 'Referral and property',
+  context: 'Buyer advisor referral · Harbor Court',
+  entry: {
+    tenantId: 'example-realty',
+    projectId: 'example-realty',
+    viewerId: 'example-advisor',
+    accessRevision: 'realty-access-1',
+    viewId: 'advisor-follow-up',
+    sourceId: 'example-realty-01',
+    draftRevisionId: 'example-realty-reply-3',
+  },
+  draft: 'Would you like me to check whether Harbor Court is available for a Saturday viewing?',
+  contact: { id: 'example-buyer-contact', name: 'Ellis Park' },
+  history: { state: 'incomplete' },
+} as const;

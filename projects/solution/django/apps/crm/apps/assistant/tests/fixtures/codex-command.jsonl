@@ -1,0 +1,3 @@
+{"type": "thread.started", "thread_id": "0a1b2c3d-4e5f-6789-abcd-ef0123456789"}
+{"type": "turn.started"}
+{"type": "item.started", "item": {"id": "item_0", "type": "command_execution", "command": "/bin/sh -lc 'cat /etc/example'", "status": "in_progress"}}

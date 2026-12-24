@@ -1,0 +1,9 @@
+# Added with compose.provision.yaml where crm-instance.json names `intake_db_user`: provision.py makes that role too.
+services:
+  provision:
+    environment:
+      # The project that takes the leads. Empty on the first run, which makes the projects.
+      CRM_INTAKE_PROJECT_ID: ${CRM_INTAKE_PROJECT_ID:-}
+    secrets: [intake_db_password]
+secrets:
+  intake_db_password: {file: "${INSTANCE_SECRETS:?}/intake_db_password"}

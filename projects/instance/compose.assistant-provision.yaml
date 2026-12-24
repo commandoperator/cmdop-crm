@@ -1,0 +1,4 @@
+# Added with compose.provision.yaml where crm-instance.json turns `assistant` on: the settings of that one run read this key too.
+services:
+  provision:
+    secrets: [assistant_worker_key]

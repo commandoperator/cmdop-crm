@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "status": "CANDIDATE_ONLY_NOT_APPROVED",
+  "description": "A review candidate, not a runtime grant. Do not import into a Next route or proxy.",
+  "upstreamPrefix": "/apix/crm",
+  "browserPrefixDecision": "OPEN: framework strict handler accepts /api/ only",
+  "operations": [
+    {
+      "operationId": "crm_directory_access",
+      "method": "GET",
+      "path": "/apix/crm/tenants/{tenant_id}/projects/{project_id}/directory-access/",
+      "responseSchema": "DirectoryAccess"
+    },
+    {
+      "operationId": "crm_workspace_inbox_access",
+      "method": "GET",
+      "path": "/apix/crm/tenants/{tenant_id}/projects/{project_id}/workspace/inbox/",
+      "responseSchema": "WorkspaceInboxReceipt"
+    }
+  ]
+}

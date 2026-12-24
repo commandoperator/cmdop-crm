@@ -1,0 +1,44 @@
+/* The V2 window (`V2Window`): column widths per layout, folds at 1180 and 760 px, the phone's one-step stack and focus.
+   Height and independent column scroll come from columns.css. `.v2-columns` is a page's own
+   display:contents wrapper (MailDesk's panel provider) between the window and its panes; every child rule sees through it. */
+@layer utilities.v2 {
+  .v2-desk {
+    --v2-columns: var(--v2-sidebar-width) 340px minmax(0, 1fr) 280px;
+    --v2-sidebar-width: 240px;
+    background: var(--v2-window);
+    color: var(--v2-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Records layout (People, Sales, Leads, Settings, the menu): sidebar · list · detail. */
+  .v2-layout-records { --v2-columns: var(--v2-sidebar-width) 320px minmax(0, 1fr); }
+  /* Table layout (the Sales table): sidebar · one wide column. */
+  .v2-layout-table { --v2-columns: var(--v2-sidebar-width) minmax(0, 1fr); }
+  /* The inspector is a ui-core panel (mail-desk.tsx): hidden when closed, given way or with no person; the reader then
+     takes its width. */
+  .v2-layout-mail:has(> .v2-inspector[hidden], > .v2-columns > .v2-inspector[hidden]) { --v2-columns: var(--v2-sidebar-width) 340px minmax(0, 1fr); }
+
+  .v2-desk :focus-visible { outline: 2px solid var(--v2-accent); outline-offset: 2px; border-radius: 6px; }
+  /* In lists the ring sits inside the row, as macOS draws it, instead of a thick frame around the selection. */
+  .v2-desk .v2-row:focus-visible, .v2-desk .mac-source-item:focus-visible { outline-width: 1.5px; outline-offset: -2px; }
+
+  /* Match only the intended layout. Production CSS can combine this selector list
+     into :is(), giving every branch the specificity of the inspector test. */
+  @media (max-width: 1180px) {
+    .v2-layout-mail, .v2-layout-mail:has(> .v2-inspector[hidden], > .v2-columns > .v2-inspector[hidden]) { --v2-columns: 220px 300px minmax(0, 1fr); }
+    .v2-layout-records { --v2-columns: 220px 280px minmax(0, 1fr); }
+    .v2-layout-table { --v2-columns: 220px minmax(0, 1fr); }
+  }
+
+  /* Phone: the same product reflowed for one column and touch (not an iOS imitation). One plain
+     window, as the desktop's content column: no grey canvas with floating cards. One step shows at a time. */
+  @media (max-width: 760px) {
+    .v2-desk { background: var(--v2-window); font-size: var(--font-size-lg); }
+    .v2-desk > :not(.v2-columns), .v2-desk > .v2-columns > * { display: none; }
+    .v2-desk[data-phone-view="queues"] > .v2-sidebar,
+    .v2-desk[data-phone-view="list"] > .v2-list,
+    .v2-desk[data-phone-view="list"] > .v2-columns > .v2-list,
+    .v2-desk[data-phone-view="detail"] > .v2-reader,
+    .v2-desk[data-phone-view="detail"] > .v2-columns > .v2-reader { display: flex; }
+    .v2-desk > :is(.v2-sidebar, .v2-list, .v2-reader), .v2-desk > .v2-columns > :is(.v2-list, .v2-reader) { border: 0; background: none; min-height: 100vh; }
+  }
+}

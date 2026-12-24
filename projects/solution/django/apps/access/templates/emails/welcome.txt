@@ -1,0 +1,15 @@
+{% autoescape off %}{{ site_name }}: your account is ready
+
+Hello{% if user.get_full_name %} {{ user.get_full_name }}{% endif %},
+
+Your account ({{ user.email }}) is ready. There is no password.
+
+How you sign in
+    1. Enter your address. A code comes to this mailbox.
+    2. When the CRM asks for it, enter the code from your authenticator app. You set the app up once, with a QR code.
+    3. Keep the backup codes in a safe place. They are shown once and let you in if you lose your phone.
+{% if button_url %}
+{{ button_url }}
+{% endif %}
+If you did not sign in, tell the person who runs this CRM.
+{% endautoescape %}

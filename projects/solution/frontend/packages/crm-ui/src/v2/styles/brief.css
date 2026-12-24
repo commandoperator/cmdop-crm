@@ -1,0 +1,18 @@
+/* The morning brief: a summary line, then the sections as cards; a grid at desktop widths, one column on a
+   phone. A section that could not be read is quieter, never empty-looking. */
+@layer utilities.v2 {
+  .v2-brief { display: grid; gap: 14px; padding: 14px; align-content: start; }
+  .v2-brief-summary { margin: 0; font-size: var(--font-size-base); }
+  .v2-brief-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; }
+  .v2-brief-card { display: grid; gap: 6px; padding: 12px 14px; border: 1px solid var(--v2-separator); border-radius: 12px; }
+  .v2-brief-card[data-state="unavailable"] { border-style: dashed; }
+  .v2-brief-head { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: var(--font-size-base); font-weight: 600; }
+  .v2-brief-head .v2-count { margin-left: auto; }
+  .v2-brief-missing { border-top: 1px solid var(--v2-separator); }
+  .v2-brief-more summary { color: var(--v2-accent); font-weight: 500; }
+  .v2-brief-more summary, .v2-brief-missing summary { cursor: pointer; line-height: 24px; padding-block: 10px; }
+  .v2-brief-missing li { padding-block: 4px; overflow-wrap: anywhere; }
+  .v2-brief-item { display: grid; min-width: 0; flex: 1; }
+  .v2-brief-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .v2-brief-note { color: var(--v2-accent); font-size: var(--font-size-sm, 13px); flex: none; }
+}

@@ -1,0 +1,91 @@
+/* The list column of every family: its head (the Desk's 52 px toolbar; record lists add a row of controls under it),
+   rows with inset hairlines, the selection tint, group heads and the "more" link. */
+@layer utilities.v2 {
+  .v2-list-head { flex-wrap: wrap; border-bottom: 1px solid var(--v2-separator); }
+  .v2-records-head { display: grid; gap: 8px; padding: 0 14px; }
+  .v2-records-head > :not(.mac-toolbar-title):last-child { margin-bottom: 10px; }
+  .v2-records-head > .mac-toolbar-title { display: flex; flex-direction: column; justify-content: center; min-height: 52px; }
+  /* Desktop search is the toolbar capsule in the reader (kit ToolbarSearch); the phone keeps it under the large title
+     (`hidden [@media(max-width:760px)]:flex` on the field: ui-core's own `flex` utility would beat a rule here). */
+
+  /* The first row starts under the head's hairline, never flush with it. */
+  .v2-rows { padding: 6px 8px 16px; }
+  .v2-row { display: grid; gap: 1px; width: 100%; padding: 10px 10px 11px; border-radius: 10px; position: relative; }
+  .v2-rows li + li .v2-row::before { content: ""; position: absolute; top: 0; left: 10px; right: 10px; border-top: 1px solid var(--v2-separator); }
+  /* Selection: a light, calm tint of the selection blue with ink text (the solid blue was heavy and
+     "everything merged"). No hairline through or under it, no ring around it on a mouse click. */
+  @media (min-width: 761px) {
+    .v2-row[aria-current="true"] { background: color-mix(in oklab, var(--selection, var(--primary)) 10%, transparent) !important; }
+  }
+  .v2-row[aria-current="true"], .v2-row[aria-current="true"]:focus { border-color: transparent !important; box-shadow: none !important; }
+  .v2-row[aria-current="true"]::before, li:has(> .v2-row[aria-current="true"]) + li .v2-row::before { display: none; }
+  .v2-row-top { display: flex; justify-content: space-between; gap: 8px; }
+  .v2-row-top strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .v2-row-top time { color: var(--v2-secondary); font-size: var(--font-size-base); font-variant-numeric: tabular-nums; flex: none; }
+  .v2-row-subject, .v2-row-preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .v2-row-preview { color: var(--v2-secondary); font-size: var(--font-size-sm); }
+  .v2-row-status { margin-top: 2px; font-size: var(--font-size-sm); }
+  /* What was just taken out, with its Undo, over the list. */
+  .v2-undo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 10px; padding: 4px 4px 4px 12px; border-radius: var(--radius-md);
+    background: color-mix(in oklab, currentColor 6%, transparent); font-size: var(--font-size-sm); }
+  .v2-undo > span { min-width: 0; overflow-wrap: anywhere; }
+  .v2-undo > button { min-height: 44px; flex: none; }
+  .v2-list-note, .v2-reader-note { padding: 24px 18px; color: var(--v2-secondary); }
+  .v2-reader-note { display: grid; place-items: center; height: 100%; font-size: 1.125rem; color: var(--v2-secondary); }
+
+  /* Groups (People A–Z, Sales stages, the Desk's "New senders"): the first row of a group has no hairline over it. */
+  .v2-group-head { display: flex; justify-content: space-between; padding: 14px 10px 4px; font-size: var(--font-size-base); font-weight: 600; color: var(--v2-secondary); }
+  .v2-group + .v2-group { margin-top: 4px; }
+  .v2-group-empty { padding: 4px 10px 8px; font-size: var(--font-size-base); }
+  /* The forecast line under a stage head and the pipeline's forecast strip above the stages. */
+  .v2-group-note { margin: 0; padding: 0 10px 4px; color: var(--v2-secondary); font-size: var(--font-size-sm, 13px); font-variant-numeric: tabular-nums; }
+  .v2-forecast { margin: 0; padding: 6px 10px 2px; color: var(--v2-secondary); font-size: var(--font-size-sm, 13px); font-variant-numeric: tabular-nums; }
+  .v2-forecast strong { color: var(--v2-ink); font-weight: 600; }
+  /* The Sales table : one wide column, the table scrolls sideways inside it when it is wider. */
+  .v2-table-scroll { overflow: auto; padding: 0 14px 14px; }
+  .v2-table-scroll table { font-size: var(--font-size-base); font-variant-numeric: tabular-nums; }
+  .v2-table-scroll th { white-space: nowrap; color: var(--v2-secondary); font-weight: 600; }
+  .v2-table-scroll td { vertical-align: top; }
+  .v2-table-name { min-width: 12rem; }
+  .v2-table-sub { display: block; color: var(--v2-secondary); font-size: var(--font-size-sm, 13px); max-width: 18rem; }
+  .v2-table-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 22rem; min-width: 12rem; }
+  .v2-table-foot { display: flex; gap: 12px; align-items: center; margin: 8px 0 0; color: var(--v2-secondary); }
+  .v2-table-foot:empty { display: none; }
+  .v2-closed { margin-top: 4px; }
+  .v2-closed > summary { cursor: pointer; list-style: none; border-radius: 6px; }
+  .v2-closed > summary::-webkit-details-marker { display: none; }
+  .v2-closed > summary::before { content: "›"; display: inline-block; margin-right: 6px; transition: transform .15s; }
+  .v2-closed[open] > summary::before { transform: rotate(90deg); }
+  .v2-closed > summary:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+  .v2-closed > summary > .v2-count { margin-left: auto; }
+  .v2-rows .v2-group-head { padding: 14px 10px 4px; }
+  .v2-rows li.v2-group-start .v2-row::before { border-color: transparent; }
+  .v2-more { display: block; margin: 8px 10px 4px; font-size: var(--font-size-base); }
+
+  @media (max-width: 760px) {
+    /* columns.css keeps `.v2-pane > .mac-toolbar` at 52px and on one line; on the phone the list head wraps (Back, then
+       the large title, then search) and takes its own height, so this names the same pane path to win over it. */
+    .v2-pane > .v2-list-head { padding: 12px 16px 10px; border: 0; height: auto; flex-wrap: wrap; }
+    /* One order for every list head, flex (Desk) or grid (records): Back, the large title, then search and controls. */
+    .v2-list-head > * { order: 2; }
+    .v2-list-head > .v2-phone-back { order: 0; }
+    .v2-list-head .mac-toolbar-title { flex-basis: 100%; order: 1; }
+    .v2-list-head .mac-toolbar-title h1 { font-size: 1.75rem; }
+    .v2-list-head .mac-toolbar-title p { display: none; }
+    .v2-table-pane .mac-toolbar-title p { display: block; }
+    .v2-pipeline-switch .mac-segmented { height: 36px; }
+    .v2-table-scroll :is(td, th):nth-child(2) { min-width: 6rem; }
+    .v2-table-scroll .v2-table-sub { min-width: 7rem; }
+    .v2-list-head .v2-phone-search { order: 2; flex-basis: 100%; }
+    .v2-list-head .mac-capsule { display: none; }
+    /* New call has no alternative in the phone menu. Keep it opposite Back. */
+    .v2-call-list-head .mac-capsule { display: inline-flex; order: 0; margin-inline-start: auto; }
+    .v2-desk-search { display: none; }
+    .v2-rows { margin: 0 8px 24px; padding: 0; }
+    .v2-row { padding: 12px 10px; }
+    .v2-row[aria-current="true"] { background: none; }
+    /* No lasting selection on the phone, so the hairlines stay. */
+    .v2-rows li + li .v2-row[aria-current="true"]::before, .v2-rows li:has(> .v2-row[aria-current="true"]) + li .v2-row::before { display: block; }
+    .v2-rows li.v2-group-start .v2-row::before, .v2-rows li.v2-group-start:has(.v2-row) .v2-row::before { border-color: transparent; }
+  }
+}

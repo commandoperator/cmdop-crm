@@ -1,0 +1,8 @@
+{"type": "thread.started", "thread_id": "0a1b2c3d-4e5f-6789-abcd-ef0123456789"}
+{"type": "turn.started"}
+{"type": "item.completed", "item": {"id": "item_0", "type": "error", "message": "Example marketplace notice"}}
+{"type": "item.completed", "item": {"id": "item_1", "type": "reasoning", "text": "thinking"}}
+{"type": "item.started", "item": {"id": "item_2", "type": "mcp_tool_call", "server": "crm", "tool": "read_thread", "arguments": {"contact": "example"}, "status": "in_progress"}}
+{"type": "item.completed", "item": {"id": "item_2", "type": "mcp_tool_call", "server": "crm", "tool": "read_thread", "result": {"content": [{"type": "text", "text": "2 messages (synthetic)"}]}, "status": "completed"}}
+{"type": "item.completed", "item": {"id": "item_3", "type": "agent_message", "text": "Offer Tuesday or Thursday at 10:00."}}
+{"type": "turn.completed", "usage": {"input_tokens": 3000, "cached_input_tokens": 1000, "output_tokens": 40, "reasoning_output_tokens": 10}}

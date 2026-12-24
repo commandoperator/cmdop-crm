@@ -1,0 +1,22 @@
+{
+  "name": "@reforms-crm/conversations",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "dependencies": {
+    "@djangocfg/ui-core": "2.1.781",
+    "@djangocfg/widget-editor": "0.1.134",
+    "lucide-react": "1.86.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0"
+  }
+}

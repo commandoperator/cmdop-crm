@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "status": "CANDIDATE_ONLY_NOT_APPROVED",
+  "description": "The operator's project-scoped obligations: source review only, NOT a runtime browser permission.",
+  "operationId": "crm_workspace_obligations",
+  "method": "GET",
+  "path": "/apix/crm/tenants/{tenant_id}/projects/{project_id}/workspace/obligations/",
+  "responseSchema": "Obligations",
+  "maxResponseBytes": 262144,
+  "maxItemsBySource": { "mail": 200, "deals": 200, "tasks": 0 },
+  "sources": ["mail", "deals", "tasks"],
+  "admissionGate": "NOT_APPROVED: require bounded JSON projector, strict manifest digest, JWT/project/revocation replay and old-path 404 before route registration"
+}

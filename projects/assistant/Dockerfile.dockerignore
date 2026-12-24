@@ -1,0 +1,7 @@
+*
+!assistant/worker.py
+!assistant/gate.py
+!assistant/request_rules.py
+!solution/django/apps/crm/apps/assistant/adapters.py
+!solution/django/apps/crm/apps/assistant/events.py
+!solution/django/apps/crm/apps/assistant/tools.py

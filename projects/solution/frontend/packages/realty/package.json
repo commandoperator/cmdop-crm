@@ -1,0 +1,17 @@
+{
+  "name": "@reforms-crm/realty",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Not published yet; the lockfile needs its name.",
+  "dependencies": {
+    "@djangocfg/ui-core": "2.1.781",
+    "@reforms-crm/ui": "workspace:*",
+    "lucide-react": "1.86.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0"
+  }
+}

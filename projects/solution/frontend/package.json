@@ -1,0 +1,19 @@
+{
+  "name": "reforms-crm-frontend",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "storybook": "pnpm --filter @reforms-crm/storybook dev",
+    "check": "pnpm -r check",
+    "test:storybook": "pnpm --filter @reforms-crm/storybook test"
+  },
+  "devDependencies": {
+    "orval": "8.48.0",
+    "prettier": "3.10.1",
+    "typescript": "5.9.3"
+  }
+}

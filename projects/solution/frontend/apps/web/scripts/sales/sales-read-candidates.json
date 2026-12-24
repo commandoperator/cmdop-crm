@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "state": "S1A_SOURCE_ONLY_NOT_RUNTIME_APPROVED",
+  "description": "Three exact Sales reads, not a Next route, browser grant or third-party data export. Product JWT/grants remain Django-owned.",
+  "upstreamPrefix": "/apix/crm",
+  "browserPrefixDecision": "Existing strict proxy uses /api; NO Sales operation imported into runtime manifest",
+  "operations": [
+    {
+      "operationId": "crm_sales_access",
+      "method": "GET",
+      "path": "/apix/crm/tenants/{tenant_id}/projects/{project_id}/sales/access/",
+      "responseSchema": "SalesAccess"
+    },
+    {
+      "operationId": "crm_sales_lead",
+      "method": "GET",
+      "path": "/apix/crm/tenants/{tenant_id}/projects/{project_id}/sales/leads/{lead_id}/",
+      "responseSchema": "LeadDetail"
+    },
+    {
+      "operationId": "crm_sales_deal",
+      "method": "GET",
+      "path": "/apix/crm/tenants/{tenant_id}/projects/{project_id}/sales/deals/{deal_id}/",
+      "responseSchema": "DealDetail"
+    }
+  ]
+}
