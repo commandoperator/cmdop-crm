@@ -38,4 +38,6 @@ export type RoomActions = Readonly<{
   onEnd?: () => void;
   onUnlockAudio?: () => void;
   onCopyLink?: () => void;
+  /** The invited person changed the device: the next one that opens the link takes the seat. */
+  onFreeSeat?: () => void;
 }>;

@@ -22,7 +22,7 @@ export function consumerHref(projectId: string, moduleId: string, ...parts: read
 
 /**
  * How a shipped section reads its own Django routes. The host gives the page this function, scoped
- * to `/apix/crm/tenants/<t>/projects/<p>/ext/<consumer>/`; the page names only the path under it ("deal-room/"). The
+ * to `/apix/crm/tenants/<t>/projects/<p>/ext/<consumer>/`; the page names only the path under it ("visits/"). The
  * host owns the session, the gateway admission and the grant fence; the page owns parsing what comes back.
  */
 export type ConsumerReadResult =

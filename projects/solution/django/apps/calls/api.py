@@ -129,6 +129,10 @@ class CallEndedSerializer(serializers.Serializer):
     closed = serializers.BooleanField()
 
 
+class CallSeatReleasedSerializer(serializers.Serializer):
+    released = serializers.BooleanField()
+
+
 class CallPageSerializer(serializers.Serializer):
     queue = serializers.ChoiceField(choices=reads.QUEUES)
     calls = CallRowSerializer(many=True)
@@ -262,6 +266,7 @@ class RoomEnterView(_StaffView):
 
 
 class RoomReleaseSeatView(_StaffView):
+    @_described("crm_calls_release_seat", CallSeatReleasedSerializer, room=True)
     def post(self, request, tenant_id, project_id, room_id):
         released = self.run(request, services.release_personal_seat, tenant_id=tenant_id, project_id=project_id,
                             room_id=room_id)

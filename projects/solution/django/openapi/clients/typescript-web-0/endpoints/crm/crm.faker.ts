@@ -47,6 +47,7 @@ import type { CallDetail } from "../../models/callDetail.zod";
 import type { CallEnded } from "../../models/callEnded.zod";
 import type { CallEntered } from "../../models/callEntered.zod";
 import type { CallPage } from "../../models/callPage.zod";
+import type { CallSeatReleased } from "../../models/callSeatReleased.zod";
 import type { CallStarted } from "../../models/callStarted.zod";
 import type { ContactChannels } from "../../models/contactChannels.zod";
 import type { ContactRestrictions } from "../../models/contactRestrictions.zod";
@@ -405,6 +406,13 @@ export const getCrmCallsEnterResponseMock = (
   token: faker.string.alpha({ length: { min: 10, max: 20 } }),
   serverUrl: faker.string.alpha({ length: { min: 10, max: 20 } }),
   identity: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  ...overrideResponse,
+});
+
+export const getCrmCallsReleaseSeatResponseMock = (
+  overrideResponse: Partial<Extract<CallSeatReleased, object>> = {},
+): CallSeatReleased => ({
+  released: faker.datatype.boolean(),
   ...overrideResponse,
 });
 

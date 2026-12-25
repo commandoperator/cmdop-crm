@@ -48,6 +48,8 @@ export type CallSeat = Readonly<{
   /** People here holding the guest's address: offered, never applied. */
   suggestions?: readonly { contactId: string; name: string }[];
   contactId?: string;
+  /** The person of a personal link holds the seat now; the host may let another device take it. */
+  canFree?: boolean;
   /** Host status for this seat ("Adding to People…", a refusal in plain words). */
   notice?: string;
 }>;
@@ -106,6 +108,8 @@ export type CallsDeskProps = {
   onFindPerson?: (seatId: string) => void;
   onUnlink?: (seatId: string) => void;
   onOpenPerson?: (contactId: string) => void;
+  /** Offered in a live call for an invited person who already joined: their link then opens on another device. */
+  onFreeSeat?: (seatId: string) => void;
 };
 
 const panels: readonly PanelSpec[] = [
@@ -413,6 +417,7 @@ function SeatList({ seats, props }: { seats: readonly CallSeat[]; props: CallsDe
             {(seat.kind === 'linked' || seat.kind === 'client') && seat.contactId ? (
               <div className="flex flex-wrap gap-x-3 pl-9">
                 {props.onOpenPerson ? <Button variant="link" className="h-auto px-0" onClick={() => props.onOpenPerson?.(seat.contactId!)}>Open in {people}</Button> : null}
+                {seat.canFree && props.onFreeSeat ? <Button variant="link" className="h-auto px-0" onClick={() => props.onFreeSeat?.(seat.id)}>Let another device join</Button> : null}
                 {seat.kind === 'linked' && props.onUnlink ? <Button variant="link" className="h-auto px-0 text-muted-foreground" onClick={() => props.onUnlink?.(seat.id)}>Unlink</Button> : null}
               </div>
             ) : null}

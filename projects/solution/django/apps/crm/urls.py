@@ -268,6 +268,7 @@ if apps.is_installed("apps.calls"):
         path(_calls + "rooms/<uuid:room_id>/", _calls_api.CallDetailView.as_view(), name="crm-calls-page-detail"),
         path(_calls + "rooms/<uuid:room_id>/enter/", _calls_api.RoomEnterView.as_view(), name="crm-calls-page-enter"),
         path(_calls + "rooms/<uuid:room_id>/close/", _calls_api.RoomCloseView.as_view(), name="crm-calls-page-end"),
+        path(_calls + "rooms/<uuid:room_id>/release-seat/", _calls_api.RoomReleaseSeatView.as_view(), name="crm-calls-page-release-seat"),
     ]
 
 

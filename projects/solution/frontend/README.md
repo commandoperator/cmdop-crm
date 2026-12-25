@@ -9,7 +9,7 @@
 | `packages/deployment-profiles` | names, address and menu of one deployment. Replace this package to make the CRM yours |
 | `profiles` | example menus and words for two kinds of business |
 
-`apps/storybook` and `packages/realty` hold only a `package.json`. The lockfile needs them; their sources are not published yet.
+`apps/storybook` holds only a `package.json`. The lockfile needs it; its sources are not published yet.
 
 ```sh
 pnpm install --frozen-lockfile

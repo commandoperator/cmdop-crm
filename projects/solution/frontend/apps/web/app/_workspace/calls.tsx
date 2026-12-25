@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import {
-  crmCallsAccess, crmCallsDetail, crmCallsEnd, crmCallsEnter, crmCallsList, crmCallsStart, crmDirectorySearch, crmDirectoryList,
+  crmCallsAccess, crmCallsDetail, crmCallsEnd, crmCallsEnter, crmCallsList, crmCallsReleaseSeat, crmCallsStart, crmDirectorySearch, crmDirectoryList,
 } from '../_lib/api/generated/endpoints/crm/crm';
 import type { CallDetail } from '../_lib/api/generated/models/callDetail.zod';
 import type { CallRow } from '../_lib/api/generated/models/callRow.zod';
@@ -93,6 +93,13 @@ function Calls({ tenantId, projectId, brand, queue, callId }: Props) {
     try { await crmCallsEnd(tenantId, projectId, room.id, strict); } catch { toast.error('The link is closed, but the call may still be running. Press End again.'); }
   };
 
+  const free = async (roomId: string) => {
+    try {
+      const { released } = await crmCallsReleaseSeat(tenantId, projectId, roomId, strict);
+      toast.success(released ? 'The link now opens on another device.' : 'The link is already free: it opens on the next device.');
+    } catch (error) { toast.error(refused(error) ? 'You may not change this call.' : 'The link could not be freed. Try again.'); }
+  };
+
   const view = useMemo<{ list: CallListState; detail: CallDetailState }>(() => {
     const clock = { now: new Date() };
     return {
@@ -107,7 +114,7 @@ function Calls({ tenantId, projectId, brand, queue, callId }: Props) {
   if (access === 'failed') return <ProjectAccess message="Calls could not be loaded." retry={again} />;
   if (room) {
     return <StaffCall brand={brand} title={room.title} enter={enter} onEnd={() => void end()}
-      onCopyLink={room.joinUrl ? () => void copy(room.joinUrl!) : undefined} onExit={() => { setRoom(null); again(); }} />;
+      onCopyLink={room.joinUrl ? () => void copy(room.joinUrl!) : undefined} onFreeSeat={() => void free(room.id)} onExit={() => { setRoom(null); again(); }} />;
   }
   return (
     <>
@@ -116,6 +123,7 @@ function Calls({ tenantId, projectId, brand, queue, callId }: Props) {
         onBack={() => callId ? navigate(crmPaths.callsQueue(projectId, queue), { scroll: false }) : openMenu()}
         onNewCall={() => setStarting(true)} onJoin={call ? () => setRoom({ id: call.roomId, title: detailView(call, { now: new Date() }).title, joinUrl: call.joinUrl }) : undefined}
         onCopyLink={call?.joinUrl ? () => void copy(call.joinUrl!) : undefined}
+        onFreeSeat={call ? () => void free(call.roomId) : undefined}
         onOpenPerson={id => navigate(crmPaths.person(projectId, id))} />
       {starting ? <StartCall tenantId={tenantId} projectId={projectId} onCancel={() => setStarting(false)} onStarted={(id, link) => {
         setStarting(false);

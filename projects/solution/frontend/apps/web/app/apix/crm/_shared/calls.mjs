@@ -71,4 +71,6 @@ export const readDetail = (request, params) => read(request, params, at => `room
 export const startCall = (request, params) => write(request, params, () => "rooms/", ["title:text", "contactId", "recorded:no"], startedBody);
 export const enterCall = (request, params) => write(request, params, at => `rooms/${at.room}/enter/`, [], enteredBody);
 export const endCall = (request, params) => write(request, params, at => `rooms/${at.room}/close/`, [], body => typeof body?.closed === "boolean" ? { closed: body.closed } : null);
+/** The invited person changed the device: the next one that opens the link takes the seat. */
+export const releaseSeat = (request, params) => write(request, params, at => `rooms/${at.room}/release-seat/`, [], body => typeof body?.released === "boolean" ? { released: body.released } : null);
 export { privateHead };

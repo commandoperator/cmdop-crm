@@ -62,6 +62,7 @@ export function RoomView({ room, actions, video, width }: Readonly<{
             {room.host && actions.onCopyLink ? (
               <Button variant="secondary" onClick={actions.onCopyLink}><Link2 aria-hidden />Copy link</Button>
             ) : null}
+            {room.host && actions.onFreeSeat ? <Button variant="secondary" onClick={actions.onFreeSeat}>Let another device join</Button> : null}
           </div>
         ) : null}
       </div>

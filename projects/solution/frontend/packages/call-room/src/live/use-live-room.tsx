@@ -18,6 +18,7 @@ export type LiveOptions = Readonly<{
   /** The host ends the call for everyone: the caller asks the server, LiveKit then closes the room. */
   onEnd?: () => void;
   onCopyLink?: () => void;
+  onFreeSeat?: () => void;
 }>;
 
 const connectionOf = (state: ConnectionState) =>
@@ -123,7 +124,7 @@ export function useLiveRoom(seat: LiveSeat, options: LiveOptions): Readonly<{
     audioBlocked: connected && !room.canPlaybackAudio, deviceProblem,
   });
 
-  const { onEnd, onCopyLink } = options;
+  const { onEnd, onCopyLink, onFreeSeat } = options;
   const actions = useMemo<RoomActions>(() => ({
     onMic: () => void microphone(!room.localParticipant.isMicrophoneEnabled),
     onCamera: () => void camera(!room.localParticipant.isCameraEnabled),
@@ -131,8 +132,8 @@ export function useLiveRoom(seat: LiveSeat, options: LiveOptions): Readonly<{
     onShare: () => void room.localParticipant.setScreenShareEnabled(!room.localParticipant.isScreenShareEnabled).catch(() => undefined),
     onLeave: () => void room.disconnect(),
     onUnlockAudio: () => void room.startAudio().catch(() => undefined),
-    onEnd, onCopyLink,
-  }), [room, microphone, camera, onEnd, onCopyLink]);
+    onEnd, onCopyLink, onFreeSeat,
+  }), [room, microphone, camera, onEnd, onCopyLink, onFreeSeat]);
 
   const video = (key: string): ReactNode => {
     const share = key.startsWith('share:');

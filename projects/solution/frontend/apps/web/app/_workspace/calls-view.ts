@@ -32,6 +32,7 @@ export function detailView(call: CallDetail, clock: Clock): DetailView {
     seats: call.seats.map((seat) => ({
       id: seat.seatId, name: seat.name || (seat.role === 'host' ? 'Host' : 'Guest'), kind: seat.kind as DetailView['seats'][number]['kind'],
       email: seat.email || undefined, contactId: seat.contactId ?? undefined,
+      canFree: (call.state === 'open' && seat.kind === 'client' && seat.joinedAt !== null) || undefined,
     })),
   };
 }

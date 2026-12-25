@@ -33,7 +33,8 @@ const start = { title: 'Intro', contactId: person, recorded: false };
 
 test('without the switch nothing is asked', () => on({}, async sent => {
   for (const answer of [calls.readAccess(get('access/'), at), calls.readList(get('list/'), at), calls.readDetail(get(`rooms/${room}/`), one),
-    calls.startCall(post('rooms/', start), at), calls.enterCall(post(`rooms/${room}/enter/`, {}), one), calls.endCall(post(`rooms/${room}/close/`, {}), one)]) assert.equal((await answer).status, 404);
+    calls.startCall(post('rooms/', start), at), calls.enterCall(post(`rooms/${room}/enter/`, {}), one), calls.endCall(post(`rooms/${room}/close/`, {}), one),
+    calls.releaseSeat(post(`rooms/${room}/release-seat/`, {}), one)]) assert.equal((await answer).status, 404);
   assert.equal(sent.length, 0);
 }, { host: '' }));
 
@@ -45,6 +46,7 @@ test('each request has one place to go', async () => {
     [started, () => calls.startCall(post('rooms/', start), at), 'rooms/', started],
     [entered, () => calls.enterCall(post(`rooms/${room}/enter/`, {}), one), `rooms/${room}/enter/`, entered],
     [{ closed: true }, () => calls.endCall(post(`rooms/${room}/close/`, {}), one), `rooms/${room}/close/`, { closed: true }],
+    [{ released: true, claim: 'x' }, () => calls.releaseSeat(post(`rooms/${room}/release-seat/`, {}), one), `rooms/${room}/release-seat/`, { released: true }],
   ]) await on(answer, async sent => {
     const response = await ask();
     assert.equal(response.status, 200, expected);
@@ -102,4 +104,10 @@ test('the screen’s words: open is live, a call nobody joined says so', () => {
   assert.equal(rowView({ ...row, state: 'closed', seats: 2 }, { ...clock, now: new Date('2026-12-27T00:00:00Z') }).group, 'Earlier');
   assert.deepEqual([false, true].map(recorded => detailView({ ...detail, state: 'closed', recorded }, clock).state), ['ended', 'ready']);
   assert.equal(detailView({ ...detail, state: 'closed', seats: [{ ...seat, joinedAt: null }] }, clock).state, 'unopened');
+});
+
+test('only the invited person of an open call who already joined can have the seat freed', () => {
+  const free = (change, on = {}) => detailView({ ...detail, ...change, seats: [{ ...seat, kind: 'client', joinedAt: '2026-12-25T10:01:00Z', ...on }] }, { now: new Date('2026-12-25T12:00:00Z') }).seats[0].canFree;
+  assert.equal(free({}), true);
+  assert.deepEqual([free({ state: 'closed' }), free({}, { joinedAt: null }), free({}, { kind: 'guest' }), free({}, { kind: 'staff' })], [undefined, undefined, undefined, undefined]);
 });

@@ -43,6 +43,7 @@ export * from "./callQueueEnum.zod";
 export * from "./callRoomStateEnum.zod";
 export * from "./callRow.zod";
 export * from "./callSeat.zod";
+export * from "./callSeatReleased.zod";
 export * from "./callSeatRoleEnum.zod";
 export * from "./callStarted.zod";
 export * from "./callSuggestion.zod";

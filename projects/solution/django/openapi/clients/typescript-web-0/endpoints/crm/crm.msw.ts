@@ -24,6 +24,7 @@ import type { CallDetail } from "../../models/callDetail.zod";
 import type { CallEnded } from "../../models/callEnded.zod";
 import type { CallEntered } from "../../models/callEntered.zod";
 import type { CallPage } from "../../models/callPage.zod";
+import type { CallSeatReleased } from "../../models/callSeatReleased.zod";
 import type { CallStarted } from "../../models/callStarted.zod";
 import type { ChannelAdd } from "../../models/channelAdd.zod";
 import type { ChannelRetire } from "../../models/channelRetire.zod";
@@ -98,6 +99,7 @@ import {
   getCrmCallsEndResponseMock,
   getCrmCallsEnterResponseMock,
   getCrmCallsListResponseMock,
+  getCrmCallsReleaseSeatResponseMock,
   getCrmCallsStartResponseMock,
   getCrmDirectoryAccessResponseMock,
   getCrmDirectoryAffiliationSetResponseMock,
@@ -167,6 +169,7 @@ export {
   getCrmCallsDetailResponseMock,
   getCrmCallsEndResponseMock,
   getCrmCallsEnterResponseMock,
+  getCrmCallsReleaseSeatResponseMock,
   getCrmDirectoryAccessResponseMock,
   getCrmDirectoryListResponseMock,
   getCrmDirectoryCreateResponseMock,
@@ -711,6 +714,44 @@ export const getCrmCallsEnterMockHandler = (
             ? await overrideResponse(info)
             : overrideResponse
           : getCrmCallsEnterResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getCrmCallsReleaseSeatMockHandler = (
+  overrideResponse?:
+    | CallSeatReleased
+    | ((
+        info: Parameters<
+          HttpResponseResolver<{
+            tenantId: string;
+            projectId: string;
+            roomId: string;
+          }>
+        >[0],
+      ) => Promise<CallSeatReleased> | CallSeatReleased),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post<{ tenantId: string; projectId: string; roomId: string }>(
+    "*/apix/crm/tenants/:tenantId/projects/:projectId/calls/rooms/:roomId/release-seat/",
+    async (
+      info: Parameters<
+        HttpResponseResolver<{
+          tenantId: string;
+          projectId: string;
+          roomId: string;
+        }>
+      >[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getCrmCallsReleaseSeatResponseMock(),
         { status: 200 },
       );
     },
@@ -2749,6 +2790,7 @@ export const getCrmMock = () => [
   getCrmCallsDetailMockHandler(),
   getCrmCallsEndMockHandler(),
   getCrmCallsEnterMockHandler(),
+  getCrmCallsReleaseSeatMockHandler(),
   getCrmDirectoryAccessMockHandler(),
   getCrmDirectoryListMockHandler(),
   getCrmDirectoryCreateMockHandler(),

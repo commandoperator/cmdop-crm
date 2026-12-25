@@ -4,7 +4,7 @@
     "title": "CRM API",
     "version": "1.0.0",
     "description": "RESTful API with modern architecture",
-    "x-cfg-version": "2.4.259",
+    "x-cfg-version": "2.4.260",
     "x-cfg-contract": "2.3.415"
   },
   "paths": {
@@ -1210,6 +1210,80 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CallEntered"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallError"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallError"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/apix/crm/tenants/{tenant_id}/projects/{project_id}/calls/rooms/{room_id}/release-seat/": {
+      "post": {
+        "operationId": "crm_calls_release_seat",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "room_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "crm"
+        ],
+        "security": [
+          {
+            "jwtAuthWithLastLogin": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallSeatReleased"
                 }
               }
             },
@@ -7742,6 +7816,17 @@
           "role",
           "seatId",
           "suggestions"
+        ]
+      },
+      "CallSeatReleased": {
+        "type": "object",
+        "properties": {
+          "released": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "released"
         ]
       },
       "CallSeatRoleEnum": {

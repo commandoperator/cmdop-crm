@@ -32,6 +32,7 @@ import { CallDetail } from "../../models/callDetail.zod";
 import { CallEnded } from "../../models/callEnded.zod";
 import { CallEntered } from "../../models/callEntered.zod";
 import { CallPage } from "../../models/callPage.zod";
+import { CallSeatReleased } from "../../models/callSeatReleased.zod";
 import { CallStarted } from "../../models/callStarted.zod";
 import { ContactChannels } from "../../models/contactChannels.zod";
 import { ContactRestrictions } from "../../models/contactRestrictions.zod";
@@ -2324,6 +2325,108 @@ export const useCrmCallsEnter = <
   TContext
 > => {
   return useMutation(getCrmCallsEnterMutationOptions(options), queryClient);
+};
+export const getCrmCallsReleaseSeatUrl = (
+  tenantId: string,
+  projectId: string,
+  roomId: string,
+) => {
+  return `/apix/crm/tenants/${tenantId}/projects/${projectId}/calls/rooms/${roomId}/release-seat/`;
+};
+
+export const crmCallsReleaseSeat = async (
+  tenantId: string,
+  projectId: string,
+  roomId: string,
+  options?: Parameters<typeof djangoFetch>[1],
+): Promise<CallSeatReleased> => {
+  return djangoFetch<CallSeatReleased>(
+    getCrmCallsReleaseSeatUrl(tenantId, projectId, roomId),
+    {
+      ...options,
+      method: "POST",
+
+      schema: CallSeatReleased,
+    },
+  );
+};
+
+export const getCrmCallsReleaseSeatMutationKey = () =>
+  ["crmCallsReleaseSeat"] as const;
+
+export const getCrmCallsReleaseSeatMutationOptions = <
+  TError = ErrorType<CallError>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof crmCallsReleaseSeat>>,
+    TError,
+    CrmCallsReleaseSeatMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof djangoFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof crmCallsReleaseSeat>>,
+  TError,
+  CrmCallsReleaseSeatMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCrmCallsReleaseSeatMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof crmCallsReleaseSeat>>,
+    CrmCallsReleaseSeatMutationVariables
+  > = (props) => {
+    const { tenantId, projectId, roomId } = props ?? {};
+
+    return crmCallsReleaseSeat(tenantId, projectId, roomId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CrmCallsReleaseSeatMutationResult = NonNullable<
+  Awaited<ReturnType<typeof crmCallsReleaseSeat>>
+>;
+
+export type CrmCallsReleaseSeatMutationError = ErrorType<CallError>;
+export type CrmCallsReleaseSeatMutationVariables = {
+  tenantId: string;
+  projectId: string;
+  roomId: string;
+};
+
+export const useCrmCallsReleaseSeat = <
+  TError = ErrorType<CallError>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof crmCallsReleaseSeat>>,
+      TError,
+      CrmCallsReleaseSeatMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof crmCallsReleaseSeat>>,
+  TError,
+  CrmCallsReleaseSeatMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getCrmCallsReleaseSeatMutationOptions(options),
+    queryClient,
+  );
 };
 export const getCrmDirectoryAccessUrl = (
   tenantId: string,

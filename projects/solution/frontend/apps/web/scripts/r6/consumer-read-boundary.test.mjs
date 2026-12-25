@@ -119,7 +119,7 @@ test('Core ships no such reads, so its own route answers 404 for every one', asy
     Object.assign(process.env, { CRM_WEB_STAGE: 'integration', CRM_WEB_PROFILE: 'realty', CRM_WEB_TENANT_ID: tenant, CRM_WEB_SALES_HOST: 'enabled',
       CRM_WEB_PUBLIC_ORIGIN: 'https://crm.example.test', CRM_WEB_PROXY_VISITOR_SECRET: 'x'.repeat(32) });
     const { GET } = await import('../../app/api/apix/crm/[...path]/route.ts');
-    assert.equal((await GET(ask(root.replace('office', 'realty') + 'deal-room/'))).status, 404);
+    assert.equal((await GET(ask(root.replace('office', 'another') + 'visits/'))).status, 404);
   } finally {
     for (const key of Object.keys(process.env)) if (!(key in saved)) delete process.env[key];
     Object.assign(process.env, saved);
