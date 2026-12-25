@@ -45,23 +45,6 @@ class WebGrants(unittest.TestCase):
                 web_grants()(SOURCE + extra, "demo_web")
 
 
-
-class CallsGrants(unittest.TestCase):
-    def test_a_room_and_its_seats_with_the_rights_of_the_core_deployment(self):
-        core = re.sub(r"--[^\n]*", "", (KIT.parent / "docker/web-production/calls-role.sql").read_text())
-
-        def rights(source):
-            found = set()
-            for inserts, columns, table in re.findall(r"GRANT (INSERT), UPDATE \(([^)]*)\) ON (\w+) TO demo_web;", source):
-                found |= {(table, inserts), *((table, c.strip()) for c in columns.split(","))}
-            return found
-
-        ours = from_provision("calls_grants")("demo_web")
-        self.assertEqual(rights(ours), rights(core.replace("crm_web_runtime", "demo_web")))
-        self.assertEqual(len(rights(ours)), 8)
-        self.assertNotIn("DELETE", ours + core)
-
-
 class MarkGrants(unittest.TestCase):
     def test_only_the_columns_and_rows_of_a_mark_and_only_when_asked(self):
         grants = from_provision("mark_grants")

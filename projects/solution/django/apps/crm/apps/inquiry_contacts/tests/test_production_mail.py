@@ -106,6 +106,27 @@ class ProductionMailTests(TestCase):
             self.bind()
         self.assertEqual(Mailbox.objects.count(), 0)
 
+    def test_a_letter_to_an_address_named_by_itself_is_kept_whatever_gmail_calls_it(self):
+        bind_owner_mailbox(owner_user_id=self.user.pk, grant_id=GRANT, mailbox_email=OWNER, region="us",
+                           aliases={"team@one.example": "One", "@two.example": "Two"})
+
+        def to(tid, address, *folders, name="to"):
+            made = thread(tid, folders=("INBOX", *folders))
+            made["latest_draft_or_message"][name] = [{"name": "", "email": address}]
+            return made
+
+        answered = {**thread("a4", folders=("INBOX", "CATEGORY_UPDATES"), sender=("One", "team@one.example")), "participants": [{"email": "team@one.example"}]}
+        with self.assertLogs("crm.mailpoll", "INFO") as logs:
+            counts, _ = self.poll([
+                to("a1", "Team@One.example", "CATEGORY_UPDATES"), to("a2", "team@one.example", "CATEGORY_PROMOTIONS", name="cc"), answered,
+                to("b1", "any@two.example", "CATEGORY_UPDATES"), to("b2", OWNER, "CATEGORY_UPDATES"),
+                to("b3", "team@one.example", "CATEGORY_UPDATES", "SPAM"), to("b4", "team@one.example", "TRASH"),
+                {**thread("b5", folders=("INBOX", "CATEGORY_UPDATES")), "participants": "team@one.example", "latest_draft_or_message": None}])
+        said = next(line for line in logs.output if "inbox sorting" in line)
+        self.assertTrue(said.endswith("inbox sorting: left out other=2 updates=3; kept for a named address promotions=1 updates=2"), said)
+        self.assertEqual((counts["new"], counts["skipped"], counts["failed_mailboxes"]), (3, 5, 0))
+        self.assertEqual(set(ThreadSummary.objects.values_list("source__occurrence_ref", flat=True)), {"a1", "a2", "a4"})
+
     def test_poll_records_inbox_threads_and_leaves_categories_out(self):
         self.bind()
         threads = [thread("a1"), thread("b2", folders=("INBOX", "CATEGORY_PROMOTIONS")),

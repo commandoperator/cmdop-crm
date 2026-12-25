@@ -52,8 +52,9 @@ PAGE_PAUSE_SECONDS = 30
 # so mail that came during an outage is not left behind the window.
 MAX_PAGES = 10
 # Gmail categories that are not read: only the primary Inbox is.
-SKIPPED_FOLDERS = frozenset({"CATEGORY_PROMOTIONS", "CATEGORY_SOCIAL", "CATEGORY_UPDATES", "CATEGORY_FORUMS",
-                             "SPAM", "TRASH", "DRAFT"})
+# Gmail's own sorting. A letter it calls an update or a promotion is left out, unless it went to an address of ours that is named by itself.
+SORTED_AWAY = frozenset({"CATEGORY_PROMOTIONS", "CATEGORY_SOCIAL", "CATEGORY_UPDATES", "CATEGORY_FORUMS"})
+SKIPPED_FOLDERS = frozenset({"SPAM", "TRASH", "DRAFT"})
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _SURROGATE = re.compile(r"[\ud800-\udfff]")
 
@@ -371,6 +372,15 @@ def _recipients(message):
     return tuple(address for person in people if type(person) is dict and (address := _email(person.get("email"))))
 
 
+def _to_a_named_address(thread, box) -> bool:
+    """Whether an exact alias of the mailbox (not a whole domain) takes part in this conversation, so also after our own answer."""
+    named = {alias for alias in box.aliases if not alias.startswith("@")}
+    newest = thread.get("latest_draft_or_message")
+    groups = [thread.get("participants"), *((newest.get(name) for name in ("from", "to", "cc")) if type(newest) is dict else ())]
+    return bool(named) and any(type(person) is dict and type(person.get("email")) is str and person["email"].strip().lower() in named
+                               for people in groups if type(people) is list for person in people[:100])
+
+
 def message_sender(message):
     """Thread participants include recipients and previous authors. Only one explicit From identifies a sender."""
     people = message.get("from")
@@ -416,6 +426,8 @@ def thread_facts(thread, box: PolledMailbox, since: datetime) -> ThreadFacts | N
     if type(folders) is not list or not all(type(f) is str for f in folders):
         raise MailUnavailable()
     if "INBOX" not in folders or SKIPPED_FOLDERS.intersection(folders):
+        return None
+    if SORTED_AWAY.intersection(folders) and not _to_a_named_address(thread, box):
         return None
     latest = thread.get("latest_message_received_date")
     if type(latest) is not int:

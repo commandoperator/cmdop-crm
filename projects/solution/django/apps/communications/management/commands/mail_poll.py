@@ -8,6 +8,7 @@ A failed --once exits nonzero. A daemon retries without advancing the heartbeat.
 import logging
 import os
 import time
+from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from functools import partial
@@ -19,6 +20,7 @@ from django.core.management.base import BaseCommand, CommandError
 from pydantic import SecretStr
 
 from apps.communications.production_mail import (
+    SKIPPED_FOLDERS, SORTED_AWAY,
     Absence, ProviderBusy, WrongGrant, leave_inbox, list_inbox_threads, poll_routes, record_thread, require_poll_route,
     thread_facts, thread_hash,
 )
@@ -114,6 +116,7 @@ def _record_page(box, since, counts, observed, pages_before_mailbox, seen, threa
     page = counts["pages"] - pages_before_mailbox
     wrong_grant = invalid_thread = False
     new_before = counts["new"]
+    sorting = {"left out": Counter(), "kept for a named address": Counter()}
     for thread in threads:
         counts["threads"] += 1
         try:
@@ -127,6 +130,9 @@ def _record_page(box, since, counts, observed, pages_before_mailbox, seen, threa
             continue
         # A row the CRM leaves out is still in the Inbox.
         seen.add(thread.get("id"))
+        gmail = set() if SKIPPED_FOLDERS.intersection(thread["folders"]) else SORTED_AWAY.intersection(thread["folders"])
+        if gmail or facts is None:
+            sorting["left out" if facts is None else "kept for a named address"][min(gmail).removeprefix("CATEGORY_").lower() if gmail else "other"] += 1
         if facts is None:
             counts["skipped"] += 1
             continue
@@ -150,6 +156,9 @@ def _record_page(box, since, counts, observed, pages_before_mailbox, seen, threa
             counts["not_recorded"] += 1
             log.warning("mailpoll thread not recorded: %s", thread_hash(facts.thread_id))
 
+    if any(sorting.values()):
+        # Numbers and Gmail's own word only. Not a "mailpoll ..." line either.
+        log.info("inbox sorting: %s", "; ".join(f"{what} " + " ".join(f"{name}={n}" for name, n in sorted(found.items())) for what, found in sorting.items() if found))
     if invalid_thread:
         log.warning("mailpoll inbox page=%d failed (invalid thread)", page)
     if wrong_grant:
