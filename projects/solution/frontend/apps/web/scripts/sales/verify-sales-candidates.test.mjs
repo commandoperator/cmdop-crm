@@ -22,7 +22,7 @@ const deal='44444444-4444-4444-8444-444444444444';
 test('real generated OpenAPI has exactly three audited Sales GETs, no runtime grant',()=>{
  const actual=auditSalesReadFiles();
  assert.equal(actual.state,'SOURCE_ONLY');
- assert.equal(actual.specSha256,'0952a9f3af54a1682d8dde808146072811764ca27f08f6c0c8bedfd16067fabb');
+ assert.equal(actual.specSha256,'0a6ea6ab50b4a6ae3305082c2ef7bd76eacfd3b6fb5e3b3abfffcb57cf6adef5');
  assert.deepEqual(actual.candidate.map(x=>x.operationId),['crm_sales_access','crm_sales_lead','crm_sales_deal']);
  assert.ok(actual.candidate.every(x=>x.method==='GET'&&Object.keys(x.query).length===0));
 });

@@ -36,6 +36,8 @@ export type MailRow = Readonly<{
   attachment?: boolean;
   /** Short host note in the accent, e.g. "Draft ready" or "3 days". */
   note?: string;
+  /** Which of the mailbox's names they wrote to, e.g. a brand; absent for the account itself. */
+  brand?: string;
   /** Messages in the conversation; shown from 2. */
   count?: number;
   /** Host group heading, e.g. "New senders", "Today", "Earlier"; a heading shows where it changes. */
@@ -445,7 +447,12 @@ function MailList({ list, count, name, engine, selectedId, onSelect, phoneView, 
               <span className="truncate text-base">{row.subject}</span>
               {row.stamp && <ConversationStamp stamp={row.stamp} />}
               <span className="line-clamp-2 text-sm text-muted-foreground">{row.preview}</span>
-              {row.note ? <Badge variant="secondary" className="v2-tag mt-1 w-fit">{row.note}</Badge> : null}
+              {row.brand || row.note ? (
+                <span className="mt-1 flex flex-wrap items-center gap-1.5">
+                  {row.brand ? <Badge variant="outline" className="v2-tag w-fit"><span className="sr-only">Written to </span>{row.brand}</Badge> : null}
+                  {row.note ? <Badge variant="secondary" className="v2-tag w-fit">{row.note}</Badge> : null}
+                </span>
+              ) : null}
               </button>
             </Item>
           </li>

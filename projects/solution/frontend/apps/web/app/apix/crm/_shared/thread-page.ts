@@ -17,11 +17,11 @@ export function threadPage(body: Page | null, tenant: string, project: string) {
         || !Number.isInteger(row.messageCount) || (row.messageCount as number) < 1
         || typeof row.unread !== "boolean" || !queues.has(row.queue as string)
         || !(row.wakeOn === null || (typeof row.wakeOn === "string" && /^\d{4}-\d{2}-\d{2}$/.test(row.wakeOn)))
-        || (row.queue === "snoozed" && row.wakeOn === null)
+        || (row.queue === "snoozed" && row.wakeOn === null) || !nullableText(row.brand, 40)
         || !(row.contactId === null || (typeof row.contactId === "string" && uuid.test(row.contactId)))) return null;
     threads.push({ sourceId: row.sourceId, senderName: row.senderName, senderEmail: row.senderEmail,
                    subject: row.subject, snippet: row.snippet, latestMessageAt: row.latestMessageAt,
-                   messageCount: row.messageCount, unread: row.unread, contactId: row.contactId, queue: row.queue, wakeOn: row.wakeOn });
+                   messageCount: row.messageCount, unread: row.unread, contactId: row.contactId, queue: row.queue, wakeOn: row.wakeOn, brand: row.brand });
   }
   return { tenantId: tenant, projectId: project, viewerId: body.viewerId, threads, truncated: body.truncated };
 }

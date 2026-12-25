@@ -3,7 +3,7 @@ from uuid import uuid4
 
 from django.conf import settings
 from django.db import models
-from django.db.models import F, Q
+from django.db.models import F, Q, Value
 
 
 class Mailbox(models.Model):
@@ -36,6 +36,8 @@ class MailRoute(models.Model):
     send_generation = models.PositiveBigIntegerField(default=1)
     sender_ref = models.CharField(max_length=200, blank=True, default="")
     sender_address = models.EmailField(blank=True, default="")
+    # The mailbox's other addresses with the name people see, {"info@one.example": "One", "@two.example": "Two"}: a letter from one of them is ours (own_addresses.py).
+    aliases = models.JSONField(blank=True, default=dict, db_default=Value({}, output_field=models.JSONField()))
     generation = models.PositiveBigIntegerField(default=1)
 
     class Meta:
@@ -379,6 +381,8 @@ class ThreadSummary(models.Model):
     # Set only while the newest message is the mailbox's own: who it waits for, so that "Waiting on them" can name them.
     party_name = models.CharField(max_length=200, blank=True, default="", db_default="")
     party_email = models.EmailField(max_length=254, blank=True, default="", db_default="")
+    # Which alias of the mailbox the person wrote to; empty for the account itself. Our own answer keeps it.
+    alias = models.EmailField(max_length=254, blank=True, default="", db_default="")
     subject = models.CharField(max_length=240, blank=True, default="")
     snippet = models.CharField(max_length=200, blank=True, default="")
     latest_message_at = models.DateTimeField()

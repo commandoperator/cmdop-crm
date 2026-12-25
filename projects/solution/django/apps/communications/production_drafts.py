@@ -25,6 +25,7 @@ from apps.crm.apps.sales.models import Brand, Deal, LeadDraft
 
 from .models import MailRoute, ReplySource, ThreadDraft
 from .nylas import ORIGINS
+from .own_addresses import is_own
 from .production_mail import PROVIDER, REQUEST_SECONDS, ProviderBusy, parse_physical_ref, tls_transport
 from .production_thread import read_thread
 from .provider_targets import canonical_digest
@@ -121,7 +122,7 @@ THREAD_BODY = 2500
 
 
 def _ours(address, route):
-    return (address or "").strip().lower() == (route.sender_address or "").strip().lower()
+    return is_own(address, route.sender_address, route.aliases)
 
 
 def _threads():

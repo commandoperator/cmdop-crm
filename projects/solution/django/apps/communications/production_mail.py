@@ -14,6 +14,7 @@ import unicodedata
 from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from functools import partial
 from hashlib import sha256
 from urllib.parse import quote
 from uuid import UUID
@@ -30,6 +31,7 @@ from apps.access.models import Membership, ProjectAccess
 
 from .models import Mailbox, MailGrant, MailRoute, ReplySource, ThreadSummary
 from .nylas import ORIGINS
+from .own_addresses import arrived_at, clean_aliases, is_own
 from .provider_targets import canonical_digest, opaque, uuid_text
 from .registry import (
     ALIAS, MailUnavailable, configure_binding, configure_sender, observe_source, register_mailbox, register_route,
@@ -82,7 +84,7 @@ def _owner_access(owner_user_id):
     return memberships[0].tenant_id, accesses[0]
 
 
-def bind_owner_mailbox(*, owner_user_id, grant_id: str, mailbox_email: str, region: str) -> bool:
+def bind_owner_mailbox(*, owner_user_id, grant_id: str, mailbox_email: str, region: str, aliases: dict | None = None) -> bool:
     """Idempotent trusted step: one read-only route from the owner's mailbox to the owner's only project.
 
     Returns True when anything was created or turned on. Never grants prepare, review, send or receipt reads.
@@ -90,10 +92,10 @@ def bind_owner_mailbox(*, owner_user_id, grant_id: str, mailbox_email: str, regi
     validate_email(mailbox_email)
     with transaction.atomic(using=ALIAS):
         tenant_id, access = _owner_access(owner_user_id)
-        return _bind_read_only(tenant_id, access, grant_id, mailbox_email, region)
+        return _bind_read_only(tenant_id, access, grant_id, mailbox_email, region, aliases)
 
 
-def bind_organization_mailbox(*, member_user_id, project_id, grant_id: str, mailbox_email: str, region: str) -> bool:
+def bind_organization_mailbox(*, member_user_id, project_id, grant_id: str, mailbox_email: str, region: str, aliases: dict | None = None) -> bool:
     """Idempotent trusted step for a deployment with several organizations: one read-only route from a mailbox to
     one project, for one member of that project's organization. The organization comes from the project, never from
     the caller; a mailbox already registered in another organization is refused, so one inbox never feeds two.
@@ -105,10 +107,12 @@ def bind_organization_mailbox(*, member_user_id, project_id, grant_id: str, mail
                           membership__tenant__enabled=True, project_id=project_id, project__enabled=True).first())
         if access is None or access.project.tenant_id != access.membership.tenant_id:
             raise MailUnavailable()
-        return _bind_read_only(access.project.tenant_id, access, grant_id, mailbox_email, region)
+        return _bind_read_only(access.project.tenant_id, access, grant_id, mailbox_email, region, aliases)
 
 
-def _bind_read_only(tenant_id, access, grant_id, mailbox_email, region):
+def _bind_read_only(tenant_id, access, grant_id, mailbox_email, region, aliases=None):
+    # Without `aliases` those a mailbox already has stay as they are.
+    aliases = None if aliases is None else clean_aliases(aliases)
     ref = physical_ref(region, grant_id)
     changed = not Mailbox.objects.using(ALIAS).filter(tenant_id=tenant_id, provider=PROVIDER,
                                                       physical_ref=ref, enabled=True).exists()
@@ -123,6 +127,9 @@ def _bind_read_only(tenant_id, access, grant_id, mailbox_email, region):
         configure_sender(tenant_id=tenant_id, mailbox_id=binding.mailbox_id, route_id=route.route_id,
                          expected_generation=route.generation, enabled=True,
                          sender_ref=grant_id, sender_address=mailbox_email)
+    if aliases is not None and row.aliases != aliases:
+        changed = True
+        MailRoute.objects.using(ALIAS).filter(pk=row.pk).update(aliases=aliases)
     grant = MailGrant.objects.using(ALIAS).filter(route_id=route.route_id, access=access).first()
     wanted = (True, False, False, False, False)
     if grant is None or (grant.read, grant.prepare, grant.review, grant.send, grant.receipt_read) != wanted:
@@ -131,6 +138,14 @@ def _bind_read_only(tenant_id, access, grant_id, mailbox_email, region):
                        access_id=access.pk, expected_generation=0 if grant is None else grant.generation,
                        read=True, prepare=False, review=False, send=False, receipt_read=False)
     return changed
+
+
+def name_mailbox(*, region: str, grant_id: str, aliases: dict) -> bool:
+    """Trusted step: the other addresses of a mailbox that is already bound, and nothing else about it. True when that changed something."""
+    wanted = clean_aliases(aliases)
+    with transaction.atomic(using=ALIAS):
+        route = MailRoute.objects.using(ALIAS).get(mailbox__provider=PROVIDER, mailbox__physical_ref=physical_ref(region, grant_id))
+        return route.aliases != wanted and bool(MailRoute.objects.using(ALIAS).filter(pk=route.pk).update(aliases=wanted))
 
 
 class ProviderBusy(Exception):
@@ -153,6 +168,7 @@ class PolledMailbox:
     mailbox_email: str
     binding_generation: int
     route_generation: int
+    aliases: dict = field(default_factory=dict)
 
 
 def _active_routes():
@@ -166,7 +182,7 @@ def poll_routes() -> tuple[list[PolledMailbox], int]:
     boxes, invalid = [], 0
     for route in _active_routes().select_related("mailbox", "project").only(
             "mailbox__tenant_id", "mailbox__physical_ref", "mailbox__binding_generation", "sender_address",
-            "generation", "project__tenant_id"):
+            "aliases", "generation", "project__tenant_id"):
         mailbox = route.mailbox
         try:
             region, grant_id = parse_physical_ref(mailbox.physical_ref)
@@ -176,7 +192,7 @@ def poll_routes() -> tuple[list[PolledMailbox], int]:
             invalid += 1
             continue
         boxes.append(PolledMailbox(mailbox.tenant_id, mailbox.pk, route.pk, region, grant_id, route.sender_address,
-                                   mailbox.binding_generation, route.generation))
+                                   mailbox.binding_generation, route.generation, route.aliases))
     return boxes, invalid
 
 
@@ -349,6 +365,12 @@ def _first_recipient(message):
     return _clean(people[0].get("name"), 200), _email(people[0].get("email"))
 
 
+def _recipients(message):
+    """Every readable address of To and Cc, in their order. Only our own aliases are looked for among them; nobody else's is kept."""
+    people = [person for name in ("to", "cc") if type(message.get(name)) is list for person in message[name][:100]]
+    return tuple(address for person in people if type(person) is dict and (address := _email(person.get("email"))))
+
+
 def message_sender(message):
     """Thread participants include recipients and previous authors. Only one explicit From identifies a sender."""
     people = message.get("from")
@@ -370,6 +392,7 @@ class ThreadFacts:
     to_name: str = ""  # the first person the newest message went to
     to_email: str = ""
     drafted: bool = False  # the newest item is an unsent draft, so the provider named no sender and may show the draft's words
+    sent_to: tuple[str, ...] = ()  # everyone in To and Cc of the newest message
 
 
 class WrongGrant(MailUnavailable):
@@ -417,12 +440,12 @@ def thread_facts(thread, box: PolledMailbox, since: datetime) -> ThreadFacts | N
     unread = thread.get("unread", False)
     if type(unread) is not bool:
         raise MailUnavailable()
-    name, email, to = "", "", ("", "")
+    name, email, to, sent_to = "", "", ("", ""), ()
     if isinstance(embedded, dict) and embedded.get("object") == "message":
         name, email = message_sender(embedded)
-        to = _first_recipient(embedded)
+        to, sent_to = _first_recipient(embedded), _recipients(embedded)
     return ThreadFacts(thread["id"], tuple(ids), latest, name, email, _clean(thread.get("subject"), 240),
-                       _clean(thread.get("snippet"), 200), unread, *to, isinstance(embedded, dict) and embedded.get("object") == "draft")
+                       _clean(thread.get("snippet"), 200), unread, *to, isinstance(embedded, dict) and embedded.get("object") == "draft", sent_to)
 
 
 # One pass asks the mailbox about at most this many conversations, after the usual pause. With two pages that is 5,400 units in a minute, and leaves
@@ -530,14 +553,22 @@ def _reply_to_deals(box: PolledMailbox, route_row, facts: ThreadFacts, latest_at
 
 def _party(box: PolledMailbox, facts: ThreadFacts, current) -> dict:
     """Whom our newest message waits for: the one who wrote before it, or else its first recipient. Empty when it is not ours."""
-    own = box.mailbox_email.strip().lower()
-    if facts.sender_email.strip().lower() != own:
+    own = partial(is_own, account=box.mailbox_email, aliases=box.aliases)
+    if not own(facts.sender_email):
         return dict(party_name="", party_email="")
-    if current is not None and current.sender_email and current.sender_email.strip().lower() != own:
+    if current is not None and current.sender_email and not own(current.sender_email):
         return dict(party_name=current.sender_name, party_email=current.sender_email)
     if current is not None and current.party_email:
         return dict(party_name=current.party_name, party_email=current.party_email)
-    return dict(party_name=facts.to_name, party_email=facts.to_email) if facts.to_email.strip().lower() != own else dict(party_name="", party_email="")
+    return dict(party_name="", party_email="") if own(facts.to_email) else dict(party_name=facts.to_name, party_email=facts.to_email)
+
+
+def _alias(box: PolledMailbox, facts: ThreadFacts, current) -> str:
+    """Which alias the conversation came to. A letter that names none (a copy, a hidden recipient) or is ours keeps what was known."""
+    known = current.alias if current is not None else ""
+    if is_own(facts.sender_email, box.mailbox_email, box.aliases):
+        return known or arrived_at((facts.sender_email,), box.aliases)
+    return arrived_at(facts.sent_to, box.aliases) or known
 
 
 def record_thread(box: PolledMailbox, facts: ThreadFacts) -> str:
@@ -557,9 +588,9 @@ def record_thread(box: PolledMailbox, facts: ThreadFacts) -> str:
         if facts.drafted and current is not None and (latest_at, len(facts.message_ids)) == (current.latest_message_at, current.message_count):
             # An answer begun in the mailbox: the messages are the same, so who wrote last and what they said is too.
             summary.update(sender_name=current.sender_name, sender_email=current.sender_email, snippet=current.snippet,
-                           party_name=current.party_name, party_email=current.party_email)
+                           party_name=current.party_name, party_email=current.party_email, alias=current.alias)
         else:
-            summary.update(_party(box, facts, current))
+            summary.update(_party(box, facts, current), alias=_alias(box, facts, current))
         same_summary = current is not None and all(getattr(current, k) == v for k, v in summary.items())
         # A separate live reply read owns its own evidence. Its digest covers more than the Inbox list.
         if same_summary and source.source_revision == source.source_sha256:
@@ -592,7 +623,7 @@ def record_thread(box: PolledMailbox, facts: ThreadFacts) -> str:
             return "updated"
         ThreadSummary.objects.using(ALIAS).update_or_create(
             source_id=version.source_id, defaults={"mailbox_id": box.mailbox_id, **summary})
-        ours = (facts.sender_email or "").strip().lower() == (route_row.sender_address or "").strip().lower()
+        ours = is_own(facts.sender_email, route_row.sender_address, route_row.aliases)
         # The core Inbox runs without the optional deal and event models.
         if facts.sender_email and not ours and apps.is_installed("apps.crm.apps.sales"):
             # A reply came in: once per thread revision, with no text; readers of this route see it.

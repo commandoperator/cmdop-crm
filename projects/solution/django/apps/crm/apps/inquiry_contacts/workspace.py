@@ -15,6 +15,7 @@ from django.utils import timezone
 from apps.access.directory import directory_grants, tenant_directory_grants
 from apps.access.models import Membership
 from apps.access.services import AccessUnavailable
+from apps.communications.own_addresses import alias_name, is_own
 from apps.communications.registry import (
     ALIAS, MailUnavailable, project_mail_read_grants, project_reply_obligations, project_source_observations,
     tenant_mail_read_grants,
@@ -235,9 +236,8 @@ class ThreadObligation:
 
 
 def _from_mailbox(row):
-    """Match the sending account on this route, including local-part case variants."""
-    address = (row["sender_email"] or "").strip().lower()
-    return bool(address) and address == (row["source__route__sender_address"] or "").strip().lower()
+    """Match the sending account on this route or one of its aliases, including local-part case variants."""
+    return is_own(row["sender_email"], row["source__route__sender_address"], row["source__route__aliases"])
 
 
 def _named(row, ours):
@@ -267,7 +267,7 @@ def list_thread_obligations(*, user_id, tenant_id, project_id, today=None):
             in_inbox=True,  # the others are in no queue, and would take the places of older mail that is
         ).order_by("-latest_message_at", "pk").values(
             "source_id", "sender_name", "sender_email", "party_name", "party_email", "subject", "latest_message_at", "in_inbox", "source__generation",
-            "source__route__sender_address")[:THREAD_PAGE_SIZE + 1])
+            "source__route__sender_address", "source__route__aliases")[:THREAD_PAGE_SIZE + 1])
         shown = rows[:THREAD_PAGE_SIZE]
         done = _done_until(r["source_id"] for r in shown)
         people = _sender_contacts(dict(actor_id=actor.pk, tenant_id=tenant.pk, project_id=project_id),
@@ -325,7 +325,7 @@ def list_workspace_inbox_threads(*, user_id, tenant_id, project_id, after=None, 
             page = page.filter(Q(latest_message_at__lt=last) | Q(latest_message_at=last, pk__gt=after))
         rows = list(page.order_by("-latest_message_at", "pk").values(
             "source_id", "sender_name", "sender_email", "party_name", "party_email", "subject", "snippet", "latest_message_at",
-            "message_count", "unread", "in_inbox", "source__route__sender_address")[:THREAD_PAGE_SIZE + 1])
+            "message_count", "unread", "in_inbox", "alias", "source__route__sender_address", "source__route__aliases")[:THREAD_PAGE_SIZE + 1])
         # The summary supplies the candidate address for People, even in All mail
         # without an obligations read. Keep the original author in the stored message.
         shown = rows[:THREAD_PAGE_SIZE]
@@ -346,7 +346,7 @@ def list_workspace_inbox_threads(*, user_id, tenant_id, project_id, after=None, 
                              "contactId": people.get(_email_lookup(r["sender_email"])),
                              "queue": _queue(r, r["ours"], _email_lookup(r["sender_email"]) in people, done,
                                              _mute_key(r["sender_email"]) in muted, today),
-                             "wakeOn": _wake(r, done)}
+                             "wakeOn": _wake(r, done), "brand": alias_name(r["alias"], r["source__route__aliases"]) or None}
                             for r in shown]}
 
 
@@ -433,9 +433,9 @@ def _mute_doubt(row, scope, lookup):
             address=Lower("intake_email")).filter(tenant_id=scope["tenant_id"], project_id=scope["project_id"], address=lookup).exclude(status__in=("spam", "converted")).exists():
         return "lead"
     local, _, domain = lookup.rpartition("@")
-    own = (row["source__route__sender_address"] or "").lower().rpartition("@")[2]
+    own = {address.lower().rpartition("@")[2] for address in (row["source__route__sender_address"] or "", *row["source__route__aliases"])}
     # Our own domain writes for others too: the forms of our sites.
-    return "shared" if SHARED.match(local) or (domain == own and own not in PUBLIC_MAIL) else None
+    return "shared" if SHARED.match(local) or (domain in own and domain not in PUBLIC_MAIL) else None
 
 
 PUBLIC_MAIL = {"gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com", "yahoo.com", "icloud.com", "me.com", "proton.me", "protonmail.com", "mail.ru", "yandex.ru"}
@@ -456,7 +456,7 @@ def set_sender_muted(*, user_id, tenant_id, project_id, source_id, muted, sure=F
         row = ThreadSummary.objects.using(ALIAS).filter(
             source_id=source_id, source__mailbox__tenant_id=tenant.pk, source__mailbox__enabled=True, source__route__enabled=True,
             source__route__project_id=project_id, source__route_id__in=grants.values("route_id"),
-        ).values("sender_email", "source__route__sender_address").first()
+        ).values("sender_email", "source__route__sender_address", "source__route__aliases").first()
         if row is None:
             raise MailUnavailable()
         lookup = None if _from_mailbox(row) else _mute_key(row["sender_email"])
@@ -561,7 +561,7 @@ def add_thread_sender(*, user_id, tenant_id, project_id, source_id, command_id, 
             source_id=source_id, source__mailbox__tenant_id=tenant.pk, source__mailbox__enabled=True,
             source__route__enabled=True, source__route__project_id=project_id,
             source__route_id__in=grants.values("route_id"),
-        ).values("sender_name", "sender_email", "source__route__sender_address").first()
+        ).values("sender_name", "sender_email", "source__route__sender_address", "source__route__aliases").first()
         if summary is None:
             raise MailUnavailable()
         scope = dict(actor_id=actor.pk, tenant_id=tenant.pk, project_id=project_id)

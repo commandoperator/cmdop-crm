@@ -4,7 +4,7 @@
     "title": "CRM API",
     "version": "1.0.0",
     "description": "RESTful API with modern architecture",
-    "x-cfg-version": "2.4.256",
+    "x-cfg-version": "2.4.257",
     "x-cfg-contract": "2.3.415"
   },
   "paths": {
@@ -7676,9 +7676,16 @@
             "format": "date",
             "nullable": true,
             "description": "The day a person put this conversation off to. `snoozed` until then; the day stays until somebody acts or a newer message comes."
+          },
+          "brand": {
+            "type": "string",
+            "nullable": true,
+            "description": "The name of the mailbox's address this conversation came to, or null for the account itself.",
+            "maxLength": 40
           }
         },
         "required": [
+          "brand",
           "contactId",
           "latestMessageAt",
           "messageCount",

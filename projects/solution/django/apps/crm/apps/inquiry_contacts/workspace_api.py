@@ -156,6 +156,8 @@ class InboxThreadSerializer(_InboxResponseSerializer):
     queue = serializers.ChoiceField(choices=STATES)
     wakeOn = serializers.DateField(allow_null=True, help_text=(
         "The day a person put this conversation off to. `snoozed` until then; the day stays until somebody acts or a newer message comes."))
+    brand = serializers.CharField(allow_null=True, max_length=40, help_text=(
+        "The name of the mailbox's address this conversation came to, or null for the account itself."))
 
 
 class ThreadDoneRequestSerializer(serializers.Serializer):

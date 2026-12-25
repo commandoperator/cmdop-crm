@@ -12,6 +12,8 @@ export const inboxThreadSubjectMax = 240;
 
 export const inboxThreadSnippetMax = 200;
 
+export const inboxThreadBrandMax = 40;
+
 export const InboxThread = zod
   .object({
     sourceId: zod.uuid(),
@@ -46,6 +48,13 @@ export const InboxThread = zod
       .nullable()
       .describe(
         "The day a person put this conversation off to. `snoozed` until then; the day stays until somebody acts or a newer message comes.",
+      ),
+    brand: zod
+      .string()
+      .max(inboxThreadBrandMax)
+      .nullable()
+      .describe(
+        "The name of the mailbox's address this conversation came to, or null for the account itself.",
       ),
   })
   .describe(

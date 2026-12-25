@@ -1210,6 +1210,10 @@ export const getCrmWorkspaceInboxThreadsResponseMock = (
       faker.date.past().toISOString().slice(0, 10),
       null,
     ]),
+    brand: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 40 } }),
+      null,
+    ]),
   })),
   truncated: faker.datatype.boolean(),
   ...overrideResponse,
@@ -1319,6 +1323,10 @@ export const getCrmWorkspaceInboxThreadsSearchResponseMock = (
     queue: faker.helpers.arrayElement(QueueEnum.options),
     wakeOn: faker.helpers.arrayElement([
       faker.date.past().toISOString().slice(0, 10),
+      null,
+    ]),
+    brand: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 40 } }),
       null,
     ]),
   })),

@@ -32,7 +32,7 @@ def thread_head(*, user_id, tenant_id, project_id, source_id):
         row = ThreadSummary.objects.using(ALIAS).filter(
             source_id=source_id, source__mailbox__tenant_id=tenant.pk, source__mailbox__enabled=True, source__route__enabled=True,
             source__route__project_id=project_id, source__route_id__in=grants.values("route_id"),
-        ).values("sender_name", "sender_email", "subject", "source__route__sender_address").first()
+        ).values("sender_name", "sender_email", "subject", "source__route__sender_address", "source__route__aliases").first()
         if row is None:
             raise MailUnavailable()
         email = None if _from_mailbox(row) else row["sender_email"] or None

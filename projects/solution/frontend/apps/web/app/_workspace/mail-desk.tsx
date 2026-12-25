@@ -128,6 +128,7 @@ function row(id: string, fallbackName: string, summary: Summary | undefined): Ma
     time: summary ? when(summary.latestMessageAt) : '',
     unread: summary?.unread,
     count: summary?.messageCount,
+    brand: summary?.brand ?? undefined,
     group: !summary ? undefined : summary.contactId ? 'In People' : 'New senders',
   };
 }
