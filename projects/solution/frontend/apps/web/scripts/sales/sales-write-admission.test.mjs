@@ -96,7 +96,7 @@ test('five write candidates exactly match the current generated Django schema an
   const qualified=auditSalesWriteFiles();
   assert.equal(qualified.operations.length,5);
   assert.equal(qualified.status,'SOURCE_ONLY');
-  assert.equal(qualified.specSha256,'203ac605af91592ff5d04068c4b32d75c7b3239b2af938ce588f736f9f0f3df5');
+  assert.equal(qualified.specSha256,'0952a9f3af54a1682d8dde808146072811764ca27f08f6c0c8bedfd16067fabb');
   assert.equal(sourceOnlyThirteenOperations.length,13);
   assert.equal(reviewedOperations.length,8);
   assert.ok(reviewedOperations.every(op=>op.method==='GET'));

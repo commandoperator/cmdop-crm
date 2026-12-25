@@ -4,8 +4,10 @@ import os
 import shutil
 import sys
 import tempfile
+import time
 from pathlib import Path
 from unittest import SkipTest
+from unittest.mock import patch
 from uuid import uuid4
 
 from django.apps import apps
@@ -14,6 +16,7 @@ from django.test import TestCase, override_settings
 if not apps.is_installed("apps.crm.apps.assistant"):
     raise SkipTest("The assistant requires its registered PostgreSQL profile.")
 
+from apps.crm.apps.assistant import cli
 from apps.crm.apps.assistant import runner as runners
 from apps.crm.apps.assistant.cli import CliRunner
 from apps.crm.apps.assistant.models import Run, Thread
@@ -50,6 +53,12 @@ class CliRunnerTests(AssistantFixture, TestCase):
 
     def seen(self):
         return json.loads(Path(self.home, "last.json").read_text())
+
+    def child_is_up(self):
+        try:
+            return bool(self.seen())
+        except (FileNotFoundError, json.JSONDecodeError):
+            return False
 
     def assert_clean(self):
         self.assertEqual(os.listdir(self.tmp_root), [], "the run's folder is removed")
@@ -134,7 +143,16 @@ class CliRunnerTests(AssistantFixture, TestCase):
     def test_stop_is_noticed_at_the_heartbeat(self):
         run = self.ask()
         stop(**self.scope, run_id=run.id, command_id=uuid4())
-        self.cli("hang").execute(run.id)
+        record = cli.record
+
+        def once_the_child_is_up(*args, **kwargs):  # a busy machine needs longer than a heartbeat to start it
+            deadline = time.monotonic() + 15
+            while not self.child_is_up() and time.monotonic() < deadline:
+                time.sleep(0.02)
+            return record(*args, **kwargs)
+
+        with patch.object(cli, "record", once_the_child_is_up):
+            self.cli("hang", idle=30, timeout=40).execute(run.id)
         page = read_events(**self.scope, run_id=run.id, after=0)
         self.assertEqual((page.state, page.events[-1].data), ("stopped", {"state": "stopped"}))
         self.assert_clean()

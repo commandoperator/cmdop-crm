@@ -20,7 +20,7 @@ const prefix=`/api/apix/crm/tenants/${tenant}/projects/${project}/sales/`;
 test('only the five versioned sources match full frozen Sales inventory; no runtime grant',()=>{
  const {operations,specSha256,status}=auditSalesWriteFiles();
  assert.equal(status,'SOURCE_ONLY');
- assert.equal(specSha256,'203ac605af91592ff5d04068c4b32d75c7b3239b2af938ce588f736f9f0f3df5');
+ assert.equal(specSha256,'0952a9f3af54a1682d8dde808146072811764ca27f08f6c0c8bedfd16067fabb');
  assert.deepEqual(operations.map(x=>x.operationId),proposal.operations.map(x=>x.operationId));
  assert.deepEqual(operations.map(x=>x.method),['POST','POST','POST','POST','PUT']);
  assert.ok(operations.every(x=>x.responseSchema==='LeadState'||x.responseSchema==='DealState'));
