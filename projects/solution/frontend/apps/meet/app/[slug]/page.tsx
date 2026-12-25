@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
-import { SLUG } from '../../_lib/join';
-import { meetSettings } from '../../_lib/settings';
+import { SLUG } from '../_lib/join';
+import { meetSettings } from '../_lib/settings';
 import { Guest } from './guest';
 
 /** Asks nothing of the server: whether a link is good is only answered when somebody presses the button. */

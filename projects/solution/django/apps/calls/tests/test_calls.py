@@ -37,7 +37,7 @@ class CallsSettingsMixin:
         (self.secrets / "calls_livekit_key").write_text(KEY)
         (self.secrets / "calls_livekit_secret").write_text(SECRET + "\n")
         self.calls = {"enabled": True, "livekit_url": "wss://crm-rtc.example.invalid",
-                      "api_url": "http://crm-livekit:7880", "meet_url": "https://crm-meet.example.invalid",
+                      "api_url": "http://crm-livekit:7880", "meet_url": "https://meet.example.invalid",
                       "secrets_dir": str(self.secrets)}
         patcher = override_settings(CRM_CALLS=self.calls)
         patcher.enable()
@@ -257,7 +257,7 @@ class CallsHTTPTests(CallsFixture, TestCase):
         made = self.as_staff("post", self.base() + "rooms/", {"title": "Intro", "contactId": str(self.contact.id)})
         self.assertEqual(made.status_code, 200, made.content)
         body = made.json()
-        self.assertEqual(body["joinUrl"], f"https://crm-meet.example.invalid/j/{body['slug']}")
+        self.assertEqual(body["joinUrl"], f"https://meet.example.invalid/j/{body['slug']}")
         self.assertTrue(body["personal"] and body["recorded"])
         host = self.as_staff("post", self.base() + f"rooms/{body['roomId']}/enter/")
         self.assertEqual((host.status_code, host.json()["serverUrl"]), (200, "wss://crm-rtc.example.invalid"))

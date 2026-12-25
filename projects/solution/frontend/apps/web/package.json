@@ -9,14 +9,14 @@
     "start": "next start --hostname 0.0.0.0 --port 29561"
   },
   "dependencies": {
-    "@djangocfg/analytics": "2.1.786",
-    "@djangocfg/api": "2.1.786",
-    "@djangocfg/devtools": "2.1.786",
-    "@djangocfg/i18n": "2.1.786",
-    "@djangocfg/layouts": "2.1.786",
-    "@djangocfg/nextjs": "2.1.786",
-    "@djangocfg/realtime": "2.1.786",
-    "@djangocfg/ui-core": "2.1.786",
+    "@djangocfg/analytics": "2.1.787",
+    "@djangocfg/api": "2.1.787",
+    "@djangocfg/devtools": "2.1.787",
+    "@djangocfg/i18n": "2.1.787",
+    "@djangocfg/layouts": "2.1.787",
+    "@djangocfg/nextjs": "2.1.787",
+    "@djangocfg/realtime": "2.1.787",
+    "@djangocfg/ui-core": "2.1.787",
     "@faker-js/faker": "10.6.0",
     "@hookform/resolvers": "^5.2.2",
     "@reforms-crm/call-room": "workspace:*",
@@ -38,7 +38,7 @@
     "zustand": "^5.0.0"
   },
   "devDependencies": {
-    "@djangocfg/typescript-config": "2.1.786",
+    "@djangocfg/typescript-config": "2.1.787",
     "@tailwindcss/postcss": "^4.3.4",
     "@types/node": "^25.9.5",
     "@types/react": "19.3.0",

@@ -8,7 +8,7 @@ const env = { CRM_MEET_BRAND: 'Harbour Homes', CRM_MEET_ORIGIN: 'https://meet.ex
 const settings = meetSettings(env)!;
 const slug = 'abcdefghijk2';
 const claim = 'c'.repeat(43);
-const ask = (body: unknown = {}, headers: Record<string, string> = {}, at = `https://meet.example.com/api/join/${slug}`) =>
+const ask = (body: unknown = {}, headers: Record<string, string> = {}, at = `https://meet.example.com/j/api/join/${slug}`) =>
   new Request(at, { method: 'POST', headers: { origin: env.CRM_MEET_ORIGIN, 'content-type': 'application/json', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) });
 function django(answer: Response) {
   const calls: { url: string; init: RequestInit }[] = [];
@@ -40,7 +40,7 @@ test('nothing malformed reaches the server', async () => {
   const { calls, send } = django(Response.json({}));
   const wrong: [Request, string?, (typeof settings | null)?][] = [
     [ask({}, { origin: 'https://evil.example' })], [ask({}, { 'content-type': 'text/plain' })], [ask({ claim: 'short' })], [ask({ name: 'Anna' })], [ask([])], [ask('{')], [ask('x'.repeat(3000))],
-    [ask({}, {}, `https://meet.example.com/api/join/${slug}?a=1`)], [ask(), 'nope'], [ask(), slug, null],
+    [ask({}, {}, `https://meet.example.com/j/api/join/${slug}?a=1`)], [ask(), 'nope'], [ask(), slug, null],
   ];
   for (const [request, at = slug, deployment = settings] of wrong) assert.equal((await forwardJoin(request, at, deployment, send)).status, 403);
   assert.equal(calls.length, 0);

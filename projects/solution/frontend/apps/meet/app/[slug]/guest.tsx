@@ -17,7 +17,7 @@ function remember(slug: string, claim: string): void {
 export function Guest({ brand, slug }: Readonly<{ brand: string; slug: string }>) {
   const join = useCallback(async (): Promise<DoorEvent> => {
     const claim = remembered(slug);
-    const answer = await fetch(`/api/join/${slug}`, {
+    const answer = await fetch(`/j/api/join/${slug}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(claim ? { claim } : {}), cache: 'no-store',
     });
     if (answer.status >= 500) return { kind: 'network' };

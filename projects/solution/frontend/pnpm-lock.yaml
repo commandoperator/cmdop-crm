@@ -186,8 +186,8 @@ importers:
   apps/meet:
     dependencies:
       '@djangocfg/ui-core':
-        specifier: 2.1.786
-        version: 2.1.786(af39af05bdde60c70a5f1181a3087bc3)
+        specifier: 2.1.787
+        version: 2.1.787(ad5f1b58bd77e4627a84533c3fc93877)
       '@reforms-crm/call-room':
         specifier: workspace:*
         version: link:../../packages/call-room
@@ -205,8 +205,8 @@ importers:
         version: 19.3.1(react@19.3.1)
     devDependencies:
       '@djangocfg/typescript-config':
-        specifier: 2.1.786
-        version: 2.1.786
+        specifier: 2.1.787
+        version: 2.1.787
       '@tailwindcss/postcss':
         specifier: ^4.3.4
         version: 4.3.5
@@ -235,8 +235,8 @@ importers:
   apps/storybook:
     dependencies:
       '@djangocfg/ui-core':
-        specifier: 2.1.786
-        version: 2.1.786(af39af05bdde60c70a5f1181a3087bc3)
+        specifier: 2.1.787
+        version: 2.1.787(ad5f1b58bd77e4627a84533c3fc93877)
       '@reforms-crm/call-room':
         specifier: workspace:*
         version: link:../../packages/call-room
@@ -263,8 +263,8 @@ importers:
         version: 19.3.1(react@19.3.1)
     devDependencies:
       '@djangocfg/typescript-config':
-        specifier: 2.1.786
-        version: 2.1.786
+        specifier: 2.1.787
+        version: 2.1.787
       '@storybook/addon-a11y':
         specifier: 10.6.9
         version: 10.6.9(storybook@10.6.9(@types/react@19.3.0)(prettier@3.10.1)(react@19.3.1))
@@ -335,29 +335,29 @@ importers:
   apps/web:
     dependencies:
       '@djangocfg/analytics':
-        specifier: 2.1.786
-        version: 2.1.786(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 2.1.787
+        version: 2.1.787(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@djangocfg/api':
-        specifier: 2.1.786
-        version: 2.1.786(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+        specifier: 2.1.787
+        version: 2.1.787(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7)
       '@djangocfg/devtools':
-        specifier: 2.1.786
-        version: 2.1.786(@djangocfg/api@2.1.786(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/i18n@2.1.786(react@19.3.1))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zustand@5.1.0(@types/react@19.3.0)(immer@11.2.14)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))
+        specifier: 2.1.787
+        version: 2.1.787(@djangocfg/api@2.1.787(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/i18n@2.1.787(react@19.3.1))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zustand@5.1.0(@types/react@19.3.0)(immer@11.2.14)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))
       '@djangocfg/i18n':
-        specifier: 2.1.786
-        version: 2.1.786(react@19.3.1)
+        specifier: 2.1.787
+        version: 2.1.787(react@19.3.1)
       '@djangocfg/layouts':
-        specifier: 2.1.786
-        version: 2.1.786(00aaff89fa0fd87b962525a54f775fec)
+        specifier: 2.1.787
+        version: 2.1.787(a69ec41b320110417b72a372556a2995)
       '@djangocfg/nextjs':
-        specifier: 2.1.786
-        version: 2.1.786(9650fbbba9dc2be7dc465f5de1cdab61)
+        specifier: 2.1.787
+        version: 2.1.787(af392c3663c5a816eea32933b04666d2)
       '@djangocfg/realtime':
-        specifier: 2.1.786
-        version: 2.1.786(@djangocfg/api@2.1.786(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 2.1.787
+        version: 2.1.787(@djangocfg/api@2.1.787(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@djangocfg/ui-core':
-        specifier: 2.1.786
-        version: 2.1.786(af39af05bdde60c70a5f1181a3087bc3)
+        specifier: 2.1.787
+        version: 2.1.787(ad5f1b58bd77e4627a84533c3fc93877)
       '@faker-js/faker':
         specifier: 10.6.0
         version: 10.6.0
@@ -417,8 +417,8 @@ importers:
         version: 5.1.0(@types/react@19.3.0)(immer@11.2.14)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
     devDependencies:
       '@djangocfg/typescript-config':
-        specifier: 2.1.786
-        version: 2.1.786
+        specifier: 2.1.787
+        version: 2.1.787
       '@tailwindcss/postcss':
         specifier: ^4.3.4
         version: 4.3.5
@@ -447,8 +447,8 @@ importers:
   packages/call-room:
     dependencies:
       '@djangocfg/ui-core':
-        specifier: 2.1.786
-        version: 2.1.786(af39af05bdde60c70a5f1181a3087bc3)
+        specifier: 2.1.787
+        version: 2.1.787(ad5f1b58bd77e4627a84533c3fc93877)
       livekit-client:
         specifier: 2.26.3
         version: 2.26.3(@types/dom-mediacapture-record@1.0.22)
@@ -466,11 +466,11 @@ importers:
   packages/conversations:
     dependencies:
       '@djangocfg/ui-core':
-        specifier: 2.1.786
-        version: 2.1.786(af39af05bdde60c70a5f1181a3087bc3)
+        specifier: 2.1.787
+        version: 2.1.787(ad5f1b58bd77e4627a84533c3fc93877)
       '@djangocfg/widget-editor':
         specifier: 0.1.134
-        version: 0.1.134(@djangocfg/api@2.1.786(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/i18n@2.1.786(react@19.3.1))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(@tiptap/extension-code-block@3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(@tiptap/extension-list@3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(@tiptap/extensions@3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(highlight.js@11.11.2)(immer@11.2.14)(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))(zod@4.6.7)
+        version: 0.1.134(@djangocfg/api@2.1.787(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/i18n@2.1.787(react@19.3.1))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(@tiptap/extension-code-block@3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(@tiptap/extension-list@3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(@tiptap/extensions@3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(highlight.js@11.11.2)(immer@11.2.14)(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))(zod@4.6.7)
       lucide-react:
         specifier: 1.86.0
         version: 1.86.0(@types/react@19.3.0)(react@19.3.1)
@@ -485,23 +485,23 @@ importers:
   packages/crm-ui:
     dependencies:
       '@djangocfg/api':
-        specifier: 2.1.786
-        version: 2.1.786(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+        specifier: 2.1.787
+        version: 2.1.787(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7)
       '@djangocfg/i18n':
-        specifier: 2.1.786
-        version: 2.1.786(react@19.3.1)
+        specifier: 2.1.787
+        version: 2.1.787(react@19.3.1)
       '@djangocfg/ui-core':
-        specifier: 2.1.786
-        version: 2.1.786(af39af05bdde60c70a5f1181a3087bc3)
+        specifier: 2.1.787
+        version: 2.1.787(ad5f1b58bd77e4627a84533c3fc93877)
       '@djangocfg/widget-chat':
         specifier: 0.1.101
-        version: 0.1.101(@djangocfg/api@2.1.786(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/i18n@2.1.786(react@19.3.1))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@11.2.14)(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(remark-gfm@4.0.1)(streamdown@2.8.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(use-sync-external-store@1.7.0(react@19.3.1))
+        version: 0.1.101(@djangocfg/api@2.1.787(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/i18n@2.1.787(react@19.3.1))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@11.2.14)(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(remark-gfm@4.0.1)(streamdown@2.8.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(use-sync-external-store@1.7.0(react@19.3.1))
       '@djangocfg/widget-kit':
         specifier: 0.1.32
-        version: 0.1.32(@djangocfg/i18n@2.1.786(react@19.3.1))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
+        version: 0.1.32(@djangocfg/i18n@2.1.787(react@19.3.1))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
       '@djangocfg/widget-media':
         specifier: 0.1.59
-        version: 0.1.59(@djangocfg/i18n@2.1.786(react@19.3.1))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@11.2.14)(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(streamdown@2.8.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(use-sync-external-store@1.7.0(react@19.3.1))
+        version: 0.1.59(@djangocfg/i18n@2.1.787(react@19.3.1))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@11.2.14)(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(streamdown@2.8.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(use-sync-external-store@1.7.0(react@19.3.1))
       '@reforms-crm/conversations':
         specifier: workspace:*
         version: link:../conversations
@@ -527,8 +527,8 @@ importers:
   packages/realty:
     dependencies:
       '@djangocfg/ui-core':
-        specifier: 2.1.786
-        version: 2.1.786(af39af05bdde60c70a5f1181a3087bc3)
+        specifier: 2.1.787
+        version: 2.1.787(ad5f1b58bd77e4627a84533c3fc93877)
       '@reforms-crm/ui':
         specifier: workspace:*
         version: link:../crm-ui
@@ -640,8 +640,8 @@ packages:
   '@date-fns/tz@1.5.0':
     resolution: {integrity: sha512-lwYN/vDPeNRULcepoE/LO2Pgx+7/RV+S9ARfbc9lr2DtGkOD7pAiruHvbR1RX3Qyf6ja47EWJDMsNK5vK08DJg==}
 
-  '@djangocfg/analytics@2.1.786':
-    resolution: {integrity: sha512-VQZH4khZMi9Rgp1i+aasxQiTplmXpwFRfbg0K/RbDLtSEch4PKkIyhSv0McjF8hIB5HNRRNDSvIW62bOpbyCPA==}
+  '@djangocfg/analytics@2.1.787':
+    resolution: {integrity: sha512-Z3KsFGgVoQX3s0WHrnWeSArN1m5tReH+QYdNvavipMApkB0G7nFcR15YTi9naHRGIFQAY8MCdukz985WwaVESg==}
     peerDependencies:
       next: '>=15.0.0'
       react: 19.3.1
@@ -650,8 +650,8 @@ packages:
       next:
         optional: true
 
-  '@djangocfg/api@2.1.786':
-    resolution: {integrity: sha512-vR5Ku9uxbVBVsrq87iDbVwyHH9dV5371jRw/QAhgTebWQVWzfV8rYRtFUA8oeUyGcHIzMVv3u7uzF34UysQbcA==}
+  '@djangocfg/api@2.1.787':
+    resolution: {integrity: sha512-Selp6xigODhrX67n7OHGlmZAnaYYH3jkZx72olsTs5Rd1xy/McCUSLDHLjA70GlKEFyOWvEK0neYbQCI4p8WDA==}
     peerDependencies:
       '@tanstack/react-query': ^5.108.2
       consola: ^3.4.2
@@ -659,32 +659,32 @@ packages:
       react: 19.3.1
       zod: ^4.6.7
 
-  '@djangocfg/devtools@2.1.786':
-    resolution: {integrity: sha512-iK1ldmHm4xYa37aPA4aQLAsafQG4wMCb5s4xeermwc1MW/9azWHsFXCS+caDE5Rc/TiU1rkk1+ifFCtw7CXtTQ==}
+  '@djangocfg/devtools@2.1.787':
+    resolution: {integrity: sha512-DW/ZL0hWq7bOhq6pkIjhhafqQltwAIRahzVsQRqiAcTf7ahsbeYsftFMTuJ6DVfpJev4LnnxIZo/RYkTzTg21A==}
     peerDependencies:
-      '@djangocfg/api': ^2.1.786
-      '@djangocfg/i18n': ^2.1.786
-      '@djangocfg/ui-core': ^2.1.786
+      '@djangocfg/api': ^2.1.787
+      '@djangocfg/i18n': ^2.1.787
+      '@djangocfg/ui-core': ^2.1.787
       lucide-react: '>=0.400.0'
       react: 19.3.1
       react-dom: 19.3.1
       zustand: ^5.0.0
 
-  '@djangocfg/i18n@2.1.786':
-    resolution: {integrity: sha512-ieEuwgGxLGd7lZMgs2U+vDsjjCyti1rKeTQ5cxkEwjp+MceuVtK2I32I3YfPeHptk8oL/bumeo9wpIeroeHn9A==}
+  '@djangocfg/i18n@2.1.787':
+    resolution: {integrity: sha512-KxnsifWOGN7Dnr7W9vUus0VwFGKRfkesma/SUJwhuzOKX/LxMosNhobUD9Fibbnb8HzkfUpdCSDrR5oSQFEUGg==}
     hasBin: true
     peerDependencies:
       react: 19.3.1
 
-  '@djangocfg/layouts@2.1.786':
-    resolution: {integrity: sha512-HjYiymGg2qwwHi0iQl9qkPFOBXd9yWK+M+una7TR6AkZkn4tXow9lLIwOQdCd7oRti1bCUylbyAuu7FEsUh12w==}
+  '@djangocfg/layouts@2.1.787':
+    resolution: {integrity: sha512-EnCC4ezRLN2tTYyzJ3nYQwqG2RNSRjpMzYGz5qn6lh2QrIh1ikNQrdsIcbmp75DwUhl0uhWxQT0yx/aJf5xzmg==}
     peerDependencies:
-      '@djangocfg/analytics': ^2.1.786
-      '@djangocfg/api': ^2.1.786
-      '@djangocfg/devtools': ^2.1.786
-      '@djangocfg/i18n': ^2.1.786
-      '@djangocfg/realtime': ^2.1.786
-      '@djangocfg/ui-core': ^2.1.786
+      '@djangocfg/analytics': ^2.1.787
+      '@djangocfg/api': ^2.1.787
+      '@djangocfg/devtools': ^2.1.787
+      '@djangocfg/i18n': ^2.1.787
+      '@djangocfg/realtime': ^2.1.787
+      '@djangocfg/ui-core': ^2.1.787
       '@hookform/resolvers': ^5.2.2 || ^7.0.2
       '@tanstack/react-query': ^5.108.2
       consola: ^3.4.2
@@ -704,15 +704,15 @@ packages:
       '@djangocfg/devtools':
         optional: true
 
-  '@djangocfg/nextjs@2.1.786':
-    resolution: {integrity: sha512-ik1h9/sShvauHz7Eq/G5gSUTTIdWeYzxnS+31yTwLpkRWeWuI9+THuNffEl7rg4OuuesMGCQMTO2KfAXc5khDw==}
+  '@djangocfg/nextjs@2.1.787':
+    resolution: {integrity: sha512-/4QNLAszK5hIRvjR/7lVfJXEgv/3T/DUu42xS+9RXFYNzPhIv9fBcMq+lKnWAo2zz2T6DRXsdaSJFw4p6ZxqoA==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
-      '@djangocfg/api': ^2.1.786
-      '@djangocfg/devtools': ^2.1.786
-      '@djangocfg/i18n': ^2.1.786
-      '@djangocfg/ui-core': ^2.1.786
+      '@djangocfg/api': ^2.1.787
+      '@djangocfg/devtools': ^2.1.787
+      '@djangocfg/i18n': ^2.1.787
+      '@djangocfg/ui-core': ^2.1.787
       next: ^16.4.5
       next-intl: ^4.9.1
     peerDependenciesMeta:
@@ -723,11 +723,11 @@ packages:
       '@djangocfg/ui-core':
         optional: true
 
-  '@djangocfg/realtime@2.1.786':
-    resolution: {integrity: sha512-/nEQ3MF1oZmxBc4C6DePkzVt5WlshuSMy2A9YnWLgZL3quCe8yp5JSGjC1aaVhnTlq+26D6MbNWusTJG3o0O2w==}
+  '@djangocfg/realtime@2.1.787':
+    resolution: {integrity: sha512-2R+tOZ8BU/FQ2QN1SYJVPaAaGJfSTKx4WnswgcjDeCko78uW1qRf+7WRjGZqCoMPv7a0pKI7+zteCvJQDTQDLA==}
     peerDependencies:
-      '@djangocfg/api': ^2.1.786
-      '@djangocfg/ui-core': ^2.1.786
+      '@djangocfg/api': ^2.1.787
+      '@djangocfg/ui-core': ^2.1.787
       react: 19.3.1
       react-dom: 19.3.1
     peerDependenciesMeta:
@@ -740,14 +740,14 @@ packages:
       react-dom:
         optional: true
 
-  '@djangocfg/typescript-config@2.1.786':
-    resolution: {integrity: sha512-spds+qC/jV1ptv1x9wPGqxsE5+NLNYiBLxvOyKE6zY1l+IU5VQRxzWQaltQECW9KUlezPAZKRzknYD6uT9P2rg==}
+  '@djangocfg/typescript-config@2.1.787':
+    resolution: {integrity: sha512-cPrp3YQWhez8TPGtbpjlwmxmhuMZr54h70VfghSW8dKsW8UoKQwNb8JBmVzEgzn8ayFigym4vr5VYAYW/jHBEg==}
 
-  '@djangocfg/ui-core@2.1.786':
-    resolution: {integrity: sha512-M+hS71dg7Vowc4soFSkXw8sk2WJI8/ScxHrl6s15YvXWJerYgucjwA3bng5YBYgd9GBF5Su0YqDk+mVQjdE8Iw==}
+  '@djangocfg/ui-core@2.1.787':
+    resolution: {integrity: sha512-XGUNwcNLKz2/T3gt5KwtmH/0l22ZqC1HXnPa6r8y/Eu1aYJju/1+oy5/zAqhrRhkDQSvb+09WCwZ6nX1iaBXsw==}
     peerDependencies:
-      '@djangocfg/api': ^2.1.786
-      '@djangocfg/i18n': ^2.1.786
+      '@djangocfg/api': ^2.1.787
+      '@djangocfg/i18n': ^2.1.787
       consola: ^3.4.2
       lucide-react: ^1.68.0
       moment: ^2.30.1
@@ -6409,7 +6409,7 @@ snapshots:
 
   '@date-fns/tz@1.5.0': {}
 
-  '@djangocfg/analytics@2.1.786(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@djangocfg/analytics@2.1.787(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -6417,7 +6417,7 @@ snapshots:
     optionalDependencies:
       next: 16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
-  '@djangocfg/api@2.1.786(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
+  '@djangocfg/api@2.1.787(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
     dependencies:
       '@tanstack/react-query': 5.108.4(@types/react@19.3.0)(react@19.3.1)
       consola: 3.4.2
@@ -6425,30 +6425,30 @@ snapshots:
       react: 19.3.1
       zod: 4.6.7
 
-  '@djangocfg/devtools@2.1.786(@djangocfg/api@2.1.786(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/i18n@2.1.786(react@19.3.1))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zustand@5.1.0(@types/react@19.3.0)(immer@11.2.14)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))':
+  '@djangocfg/devtools@2.1.787(@djangocfg/api@2.1.787(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/i18n@2.1.787(react@19.3.1))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zustand@5.1.0(@types/react@19.3.0)(immer@11.2.14)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))':
     dependencies:
-      '@djangocfg/api': 2.1.786(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7)
-      '@djangocfg/i18n': 2.1.786(react@19.3.1)
-      '@djangocfg/ui-core': 2.1.786(af39af05bdde60c70a5f1181a3087bc3)
+      '@djangocfg/api': 2.1.787(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+      '@djangocfg/i18n': 2.1.787(react@19.3.1)
+      '@djangocfg/ui-core': 2.1.787(ad5f1b58bd77e4627a84533c3fc93877)
       lucide-react: 1.86.0(@types/react@19.3.0)(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       zustand: 5.1.0(@types/react@19.3.0)(immer@11.2.14)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
 
-  '@djangocfg/i18n@2.1.786(react@19.3.1)':
+  '@djangocfg/i18n@2.1.787(react@19.3.1)':
     dependencies:
       citty: 0.2.2
       consola: 3.4.2
       jiti: 2.7.0
       react: 19.3.1
 
-  '@djangocfg/layouts@2.1.786(00aaff89fa0fd87b962525a54f775fec)':
+  '@djangocfg/layouts@2.1.787(a69ec41b320110417b72a372556a2995)':
     dependencies:
-      '@djangocfg/analytics': 2.1.786(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@djangocfg/api': 2.1.786(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7)
-      '@djangocfg/i18n': 2.1.786(react@19.3.1)
-      '@djangocfg/realtime': 2.1.786(@djangocfg/api@2.1.786(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@djangocfg/ui-core': 2.1.786(af39af05bdde60c70a5f1181a3087bc3)
+      '@djangocfg/analytics': 2.1.787(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@djangocfg/api': 2.1.787(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+      '@djangocfg/i18n': 2.1.787(react@19.3.1)
+      '@djangocfg/realtime': 2.1.787(@djangocfg/api@2.1.787(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@djangocfg/ui-core': 2.1.787(ad5f1b58bd77e4627a84533c3fc93877)
       '@hookform/resolvers': 5.9.2(@standard-schema/spec@1.1.0)(ajv@8.20.0)(react-hook-form@7.92.0(@types/react@19.3.0)(react@19.3.1))(zod@4.6.7)
       '@tanstack/react-query': 5.108.4(@types/react@19.3.0)(react@19.3.1)
       consola: 3.4.2
@@ -6467,11 +6467,11 @@ snapshots:
       zod: 4.6.7
       zustand: 5.1.0(@types/react@19.3.0)(immer@11.2.14)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
     optionalDependencies:
-      '@djangocfg/devtools': 2.1.786(@djangocfg/api@2.1.786(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/i18n@2.1.786(react@19.3.1))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zustand@5.1.0(@types/react@19.3.0)(immer@11.2.14)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))
+      '@djangocfg/devtools': 2.1.787(@djangocfg/api@2.1.787(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/i18n@2.1.787(react@19.3.1))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zustand@5.1.0(@types/react@19.3.0)(immer@11.2.14)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))
 
-  '@djangocfg/nextjs@2.1.786(9650fbbba9dc2be7dc465f5de1cdab61)':
+  '@djangocfg/nextjs@2.1.787(af392c3663c5a816eea32933b04666d2)':
     dependencies:
-      '@djangocfg/i18n': 2.1.786(react@19.3.1)
+      '@djangocfg/i18n': 2.1.787(react@19.3.1)
       '@modelcontextprotocol/server': 2.4.0
       chalk: 6.0.1
       conf: 16.0.0
@@ -6481,24 +6481,24 @@ snapshots:
       semver: 7.8.6
       zod: 4.6.7
     optionalDependencies:
-      '@djangocfg/api': 2.1.786(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7)
-      '@djangocfg/devtools': 2.1.786(@djangocfg/api@2.1.786(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/i18n@2.1.786(react@19.3.1))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zustand@5.1.0(@types/react@19.3.0)(immer@11.2.14)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))
-      '@djangocfg/ui-core': 2.1.786(af39af05bdde60c70a5f1181a3087bc3)
+      '@djangocfg/api': 2.1.787(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+      '@djangocfg/devtools': 2.1.787(@djangocfg/api@2.1.787(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/i18n@2.1.787(react@19.3.1))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zustand@5.1.0(@types/react@19.3.0)(immer@11.2.14)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))
+      '@djangocfg/ui-core': 2.1.787(ad5f1b58bd77e4627a84533c3fc93877)
 
-  '@djangocfg/realtime@2.1.786(@djangocfg/api@2.1.786(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@djangocfg/realtime@2.1.787(@djangocfg/api@2.1.787(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     optionalDependencies:
-      '@djangocfg/api': 2.1.786(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7)
-      '@djangocfg/ui-core': 2.1.786(af39af05bdde60c70a5f1181a3087bc3)
+      '@djangocfg/api': 2.1.787(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+      '@djangocfg/ui-core': 2.1.787(ad5f1b58bd77e4627a84533c3fc93877)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@djangocfg/typescript-config@2.1.786': {}
+  '@djangocfg/typescript-config@2.1.787': {}
 
-  '@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3)':
+  '@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877)':
     dependencies:
       '@chenglou/pretext': 1.0.0
-      '@djangocfg/api': 2.1.786(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7)
-      '@djangocfg/i18n': 2.1.786(react@19.3.1)
+      '@djangocfg/api': 2.1.787(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+      '@djangocfg/i18n': 2.1.787(react@19.3.1)
       '@hookform/resolvers': 7.0.10(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.92.0(@types/react@19.3.0)(react@19.3.1))(zod@4.6.7)
       '@radix-ui/react-accordion': 1.3.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-alert-dialog': 1.2.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -6588,13 +6588,13 @@ snapshots:
       - vest
       - yup
 
-  '@djangocfg/widget-chat@0.1.101(@djangocfg/api@2.1.786(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/i18n@2.1.786(react@19.3.1))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@11.2.14)(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(remark-gfm@4.0.1)(streamdown@2.8.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(use-sync-external-store@1.7.0(react@19.3.1))':
+  '@djangocfg/widget-chat@0.1.101(@djangocfg/api@2.1.787(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/i18n@2.1.787(react@19.3.1))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@11.2.14)(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(remark-gfm@4.0.1)(streamdown@2.8.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(use-sync-external-store@1.7.0(react@19.3.1))':
     dependencies:
-      '@djangocfg/api': 2.1.786(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7)
-      '@djangocfg/i18n': 2.1.786(react@19.3.1)
-      '@djangocfg/ui-core': 2.1.786(af39af05bdde60c70a5f1181a3087bc3)
-      '@djangocfg/widget-kit': 0.1.32(@djangocfg/i18n@2.1.786(react@19.3.1))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
-      '@djangocfg/widget-media': 0.1.59(@djangocfg/i18n@2.1.786(react@19.3.1))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@11.2.14)(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(streamdown@2.8.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(use-sync-external-store@1.7.0(react@19.3.1))
+      '@djangocfg/api': 2.1.787(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+      '@djangocfg/i18n': 2.1.787(react@19.3.1)
+      '@djangocfg/ui-core': 2.1.787(ad5f1b58bd77e4627a84533c3fc93877)
+      '@djangocfg/widget-kit': 0.1.32(@djangocfg/i18n@2.1.787(react@19.3.1))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
+      '@djangocfg/widget-media': 0.1.59(@djangocfg/i18n@2.1.787(react@19.3.1))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@11.2.14)(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(streamdown@2.8.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(use-sync-external-store@1.7.0(react@19.3.1))
       '@streamdown/math': 1.1.0(react@19.3.1)
       consola: 3.4.2
       lucide-react: 1.86.0(@types/react@19.3.0)(react@19.3.1)
@@ -6615,11 +6615,11 @@ snapshots:
       - supports-color
       - use-sync-external-store
 
-  '@djangocfg/widget-data@0.1.40(@djangocfg/api@2.1.786(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/i18n@2.1.786(react@19.3.1))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(@types/react@19.3.0)(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@djangocfg/widget-data@0.1.40(@djangocfg/api@2.1.787(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/i18n@2.1.787(react@19.3.1))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(@types/react@19.3.0)(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@djangocfg/api': 2.1.786(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7)
-      '@djangocfg/ui-core': 2.1.786(af39af05bdde60c70a5f1181a3087bc3)
-      '@djangocfg/widget-kit': 0.1.32(@djangocfg/i18n@2.1.786(react@19.3.1))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
+      '@djangocfg/api': 2.1.787(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+      '@djangocfg/ui-core': 2.1.787(ad5f1b58bd77e4627a84533c3fc93877)
+      '@djangocfg/widget-kit': 0.1.32(@djangocfg/i18n@2.1.787(react@19.3.1))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
       '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-direction': 1.2.0(@types/react@19.3.0)(react@19.3.1)
       '@radix-ui/react-slot': 1.5.0(@types/react@19.3.0)(react@19.3.1)
@@ -6631,12 +6631,12 @@ snapshots:
       - '@djangocfg/i18n'
       - '@types/react'
 
-  '@djangocfg/widget-editor@0.1.134(@djangocfg/api@2.1.786(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/i18n@2.1.786(react@19.3.1))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(@tiptap/extension-code-block@3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(@tiptap/extension-list@3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(@tiptap/extensions@3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(highlight.js@11.11.2)(immer@11.2.14)(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))(zod@4.6.7)':
+  '@djangocfg/widget-editor@0.1.134(@djangocfg/api@2.1.787(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/i18n@2.1.787(react@19.3.1))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(@tiptap/extension-code-block@3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(@tiptap/extension-list@3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(@tiptap/extensions@3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(highlight.js@11.11.2)(immer@11.2.14)(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))(zod@4.6.7)':
     dependencies:
-      '@djangocfg/ui-core': 2.1.786(af39af05bdde60c70a5f1181a3087bc3)
-      '@djangocfg/widget-data': 0.1.40(@djangocfg/api@2.1.786(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/i18n@2.1.786(react@19.3.1))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(@types/react@19.3.0)(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@djangocfg/widget-kit': 0.1.32(@djangocfg/i18n@2.1.786(react@19.3.1))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
-      '@djangocfg/widget-map': 0.1.43(@djangocfg/i18n@2.1.786(react@19.3.1))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(@types/react@19.3.0)(immer@11.2.14)(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+      '@djangocfg/ui-core': 2.1.787(ad5f1b58bd77e4627a84533c3fc93877)
+      '@djangocfg/widget-data': 0.1.40(@djangocfg/api@2.1.787(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(consola@3.4.2)(next@16.4.5(@babel/core@7.29.16)(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(zod@4.6.7))(@djangocfg/i18n@2.1.787(react@19.3.1))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(@types/react@19.3.0)(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@djangocfg/widget-kit': 0.1.32(@djangocfg/i18n@2.1.787(react@19.3.1))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
+      '@djangocfg/widget-map': 0.1.43(@djangocfg/i18n@2.1.787(react@19.3.1))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(@types/react@19.3.0)(immer@11.2.14)(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
       '@floating-ui/dom': 1.8.0
       '@tiptap/core': 3.35.2(@tiptap/pm@3.35.2)
       '@tiptap/extension-code-block-lowlight': 3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/extension-code-block@3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2)(highlight.js@11.11.2)(lowlight@3.3.0)
@@ -6673,19 +6673,19 @@ snapshots:
       - mapbox-gl
       - use-sync-external-store
 
-  '@djangocfg/widget-kit@0.1.32(@djangocfg/i18n@2.1.786(react@19.3.1))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)':
+  '@djangocfg/widget-kit@0.1.32(@djangocfg/i18n@2.1.787(react@19.3.1))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@djangocfg/i18n': 2.1.786(react@19.3.1)
-      '@djangocfg/ui-core': 2.1.786(af39af05bdde60c70a5f1181a3087bc3)
+      '@djangocfg/i18n': 2.1.787(react@19.3.1)
+      '@djangocfg/ui-core': 2.1.787(ad5f1b58bd77e4627a84533c3fc93877)
       lucide-react: 1.86.0(@types/react@19.3.0)(react@19.3.1)
       prism-react-renderer: 2.4.1(react@19.3.1)
       prismjs: 1.30.0
       react: 19.3.1
 
-  '@djangocfg/widget-map@0.1.43(@djangocfg/i18n@2.1.786(react@19.3.1))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(@types/react@19.3.0)(immer@11.2.14)(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))':
+  '@djangocfg/widget-map@0.1.43(@djangocfg/i18n@2.1.787(react@19.3.1))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(@types/react@19.3.0)(immer@11.2.14)(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))':
     dependencies:
-      '@djangocfg/ui-core': 2.1.786(af39af05bdde60c70a5f1181a3087bc3)
-      '@djangocfg/widget-kit': 0.1.32(@djangocfg/i18n@2.1.786(react@19.3.1))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
+      '@djangocfg/ui-core': 2.1.787(ad5f1b58bd77e4627a84533c3fc93877)
+      '@djangocfg/widget-kit': 0.1.32(@djangocfg/i18n@2.1.787(react@19.3.1))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
       '@turf/turf': 7.5.1
       lucide-react: 1.86.0(@types/react@19.3.0)(react@19.3.1)
       maplibre-gl: 6.22.0(@types/react@19.3.0)(immer@11.2.14)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
@@ -6700,10 +6700,10 @@ snapshots:
       - mapbox-gl
       - use-sync-external-store
 
-  '@djangocfg/widget-media@0.1.59(@djangocfg/i18n@2.1.786(react@19.3.1))(@djangocfg/ui-core@2.1.786(af39af05bdde60c70a5f1181a3087bc3))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@11.2.14)(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(streamdown@2.8.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(use-sync-external-store@1.7.0(react@19.3.1))':
+  '@djangocfg/widget-media@0.1.59(@djangocfg/i18n@2.1.787(react@19.3.1))(@djangocfg/ui-core@2.1.787(ad5f1b58bd77e4627a84533c3fc93877))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@11.2.14)(lucide-react@1.86.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(streamdown@2.8.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(use-sync-external-store@1.7.0(react@19.3.1))':
     dependencies:
-      '@djangocfg/i18n': 2.1.786(react@19.3.1)
-      '@djangocfg/ui-core': 2.1.786(af39af05bdde60c70a5f1181a3087bc3)
+      '@djangocfg/i18n': 2.1.787(react@19.3.1)
+      '@djangocfg/ui-core': 2.1.787(ad5f1b58bd77e4627a84533c3fc93877)
       '@streamdown/code': 2.0.1(react@19.3.1)
       beautiful-mermaid: 1.1.3
       lucide-react: 1.86.0(@types/react@19.3.0)(react@19.3.1)
