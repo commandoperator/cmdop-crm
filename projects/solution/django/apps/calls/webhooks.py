@@ -64,7 +64,8 @@ def handle(event: Any, *, client=None, now: float | None = None) -> str:
 
 def _room_of(event: dict) -> Room | None:
     name = (event.get("room") or {}).get("name") or (event.get("egressInfo") or {}).get("roomName") or ""
-    return Room.objects.using(ALIAS).filter(slug=name).first() if type(name) is str and name else None
+    pk = Room.pk_of(name)
+    return Room.objects.using(ALIAS).filter(pk=pk).first() if pk else None
 
 
 def _client(client):
@@ -91,8 +92,8 @@ def _live_call(room: Room, event: dict, client) -> Call | None:
     if live is not None:
         return live
     expected = (event.get("room") or {}).get("sid") or ""
-    for actual in _client(client).list_rooms([room.slug]):
-        if actual.get("name") == room.slug and not (expected and actual.get("sid") and actual["sid"] != expected):
+    for actual in _client(client).list_rooms([room.media_name]):
+        if actual.get("name") == room.media_name and not (expected and actual.get("sid") and actual["sid"] != expected):
             return _open_call(room, actual.get("sid") or expected)
     return None
 
@@ -102,7 +103,7 @@ def _on_room_started(room, event, client):
 
 
 def _on_room_finished(room, event, client):
-    if _client(client).room_is_live(room.slug):
+    if _client(client).room_is_live(room.media_name):
         return STALE  # a later run of the room is live; this finish belongs to an older one
     ended = Call.objects.using(ALIAS).filter(room=room, state=Call.State.LIVE).update(
         state=Call.State.ENDED, ended_at=timezone.now())
@@ -154,11 +155,11 @@ def _capture(room: Room, call: Call, row: CallTrack, client) -> None:
     if locked is None:
         return
     lkc = _client(client)
-    running = next((info for info in lkc.list_egress(room.slug) if _track_of(info) == row.livekit_track_id), None)
+    running = next((info for info in lkc.list_egress(room.media_name) if _track_of(info) == row.livekit_track_id), None)
     if running is None:
         spool = conf.current().egress_path
-        running = lkc.start_track_egress(room.slug, row.livekit_track_id,
-                                         f"{spool}/{room.slug}/{call.pk}/{row.livekit_track_id}-{{time}}")
+        running = lkc.start_track_egress(room.media_name, row.livekit_track_id,
+                                         f"{spool}/{room.media_name}/{call.pk}/{row.livekit_track_id}-{{time}}")
     egress_id = running.get("egressId") or running.get("egress_id") or ""
     if type(egress_id) is not str or not egress_id:
         raise lk.LiveKitUnavailable("egress start gave no id")

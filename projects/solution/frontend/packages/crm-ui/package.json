@@ -11,10 +11,10 @@
     "**/*.css"
   ],
   "dependencies": {
-    "@djangocfg/api": "2.1.784",
-    "@djangocfg/i18n": "2.1.784",
-    "@djangocfg/ui-core": "2.1.784",
-    "@djangocfg/widget-chat": "0.1.100",
+    "@djangocfg/api": "2.1.786",
+    "@djangocfg/i18n": "2.1.786",
+    "@djangocfg/ui-core": "2.1.786",
+    "@djangocfg/widget-chat": "0.1.101",
     "@djangocfg/widget-kit": "0.1.32",
     "@djangocfg/widget-media": "0.1.59",
     "@reforms-crm/conversations": "workspace:*",

@@ -27,6 +27,12 @@ import { AssistantRun } from "../../models/assistantRun.zod";
 import { AssistantThread } from "../../models/assistantThread.zod";
 import { AssistantThreadList } from "../../models/assistantThreadList.zod";
 import { Board } from "../../models/board.zod";
+import { CallAccess } from "../../models/callAccess.zod";
+import { CallDetail } from "../../models/callDetail.zod";
+import { CallEnded } from "../../models/callEnded.zod";
+import { CallEntered } from "../../models/callEntered.zod";
+import { CallPage } from "../../models/callPage.zod";
+import { CallStarted } from "../../models/callStarted.zod";
 import { ContactChannels } from "../../models/contactChannels.zod";
 import { ContactRestrictions } from "../../models/contactRestrictions.zod";
 import { DealDetail } from "../../models/dealDetail.zod";
@@ -63,11 +69,14 @@ import type { AffiliationChange } from "../../models/affiliationChange.zod";
 import type { AssistantAsk } from "../../models/assistantAsk.zod";
 import type { AssistantDecide } from "../../models/assistantDecide.zod";
 import type { AssistantStop } from "../../models/assistantStop.zod";
+import type { CallCreate } from "../../models/callCreate.zod";
+import type { CallError } from "../../models/callError.zod";
 import type { ChannelAdd } from "../../models/channelAdd.zod";
 import type { ChannelRetire } from "../../models/channelRetire.zod";
 import type { ContactMark } from "../../models/contactMark.zod";
 import type { ContactMarkRefusal } from "../../models/contactMarkRefusal.zod";
 import type { CrmAssistantEventsParams } from "../../models/crmAssistantEventsParams.zod";
+import type { CrmCallsListParams } from "../../models/crmCallsListParams.zod";
 import type { CrmDirectoryAffiliationsParams } from "../../models/crmDirectoryAffiliationsParams.zod";
 import type { CrmDirectoryListParams } from "../../models/crmDirectoryListParams.zod";
 import type { CrmSalesBoardParams } from "../../models/crmSalesBoardParams.zod";
@@ -1487,6 +1496,835 @@ export function useCrmAssistantThread<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const getCrmCallsAccessUrl = (tenantId: string, projectId: string) => {
+  return `/apix/crm/tenants/${tenantId}/projects/${projectId}/calls/access/`;
+};
+
+export const crmCallsAccess = async (
+  tenantId: string,
+  projectId: string,
+  options?: Parameters<typeof djangoFetch>[1],
+): Promise<CallAccess> => {
+  return djangoFetch<CallAccess>(getCrmCallsAccessUrl(tenantId, projectId), {
+    ...options,
+    method: "GET",
+
+    schema: CallAccess,
+  });
+};
+
+export const getCrmCallsAccessQueryKey = (
+  tenantId: string,
+  projectId: string,
+) => {
+  return [
+    `/apix/crm/tenants/${tenantId}/projects/${projectId}/calls/access/`,
+  ] as const;
+};
+
+export const getCrmCallsAccessQueryOptions = <
+  TData = Awaited<ReturnType<typeof crmCallsAccess>>,
+  TError = ErrorType<CallError>,
+>(
+  tenantId: string,
+  projectId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof crmCallsAccess>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getCrmCallsAccessQueryKey(tenantId, projectId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof crmCallsAccess>>> = ({
+    signal,
+  }) => crmCallsAccess(tenantId, projectId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      tenantId !== null &&
+      tenantId !== undefined &&
+      projectId !== null &&
+      projectId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof crmCallsAccess>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type CrmCallsAccessQueryResult = NonNullable<
+  Awaited<ReturnType<typeof crmCallsAccess>>
+>;
+export type CrmCallsAccessQueryError = ErrorType<CallError>;
+
+export function useCrmCallsAccess<
+  TData = Awaited<ReturnType<typeof crmCallsAccess>>,
+  TError = ErrorType<CallError>,
+>(
+  tenantId: string,
+  projectId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof crmCallsAccess>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof crmCallsAccess>>,
+          TError,
+          Awaited<ReturnType<typeof crmCallsAccess>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useCrmCallsAccess<
+  TData = Awaited<ReturnType<typeof crmCallsAccess>>,
+  TError = ErrorType<CallError>,
+>(
+  tenantId: string,
+  projectId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof crmCallsAccess>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof crmCallsAccess>>,
+          TError,
+          Awaited<ReturnType<typeof crmCallsAccess>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useCrmCallsAccess<
+  TData = Awaited<ReturnType<typeof crmCallsAccess>>,
+  TError = ErrorType<CallError>,
+>(
+  tenantId: string,
+  projectId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof crmCallsAccess>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useCrmCallsAccess<
+  TData = Awaited<ReturnType<typeof crmCallsAccess>>,
+  TError = ErrorType<CallError>,
+>(
+  tenantId: string,
+  projectId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof crmCallsAccess>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getCrmCallsAccessQueryOptions(
+    tenantId,
+    projectId,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getCrmCallsListUrl = (
+  tenantId: string,
+  projectId: string,
+  params?: CrmCallsListParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/apix/crm/tenants/${tenantId}/projects/${projectId}/calls/list/?${stringifiedParams}`
+    : `/apix/crm/tenants/${tenantId}/projects/${projectId}/calls/list/`;
+};
+
+export const crmCallsList = async (
+  tenantId: string,
+  projectId: string,
+  params?: CrmCallsListParams,
+  options?: Parameters<typeof djangoFetch>[1],
+): Promise<CallPage> => {
+  return djangoFetch<CallPage>(
+    getCrmCallsListUrl(tenantId, projectId, params),
+    {
+      ...options,
+      method: "GET",
+
+      schema: CallPage,
+    },
+  );
+};
+
+export const getCrmCallsListQueryKey = (
+  tenantId: string,
+  projectId: string,
+  params?: CrmCallsListParams,
+) => {
+  return [
+    `/apix/crm/tenants/${tenantId}/projects/${projectId}/calls/list/`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getCrmCallsListQueryOptions = <
+  TData = Awaited<ReturnType<typeof crmCallsList>>,
+  TError = ErrorType<CallError>,
+>(
+  tenantId: string,
+  projectId: string,
+  params?: CrmCallsListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof crmCallsList>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getCrmCallsListQueryKey(tenantId, projectId, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof crmCallsList>>> = ({
+    signal,
+  }) =>
+    crmCallsList(tenantId, projectId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      tenantId !== null &&
+      tenantId !== undefined &&
+      projectId !== null &&
+      projectId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof crmCallsList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type CrmCallsListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof crmCallsList>>
+>;
+export type CrmCallsListQueryError = ErrorType<CallError>;
+
+export function useCrmCallsList<
+  TData = Awaited<ReturnType<typeof crmCallsList>>,
+  TError = ErrorType<CallError>,
+>(
+  tenantId: string,
+  projectId: string,
+  params: undefined | CrmCallsListParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof crmCallsList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof crmCallsList>>,
+          TError,
+          Awaited<ReturnType<typeof crmCallsList>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useCrmCallsList<
+  TData = Awaited<ReturnType<typeof crmCallsList>>,
+  TError = ErrorType<CallError>,
+>(
+  tenantId: string,
+  projectId: string,
+  params?: CrmCallsListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof crmCallsList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof crmCallsList>>,
+          TError,
+          Awaited<ReturnType<typeof crmCallsList>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useCrmCallsList<
+  TData = Awaited<ReturnType<typeof crmCallsList>>,
+  TError = ErrorType<CallError>,
+>(
+  tenantId: string,
+  projectId: string,
+  params?: CrmCallsListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof crmCallsList>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useCrmCallsList<
+  TData = Awaited<ReturnType<typeof crmCallsList>>,
+  TError = ErrorType<CallError>,
+>(
+  tenantId: string,
+  projectId: string,
+  params?: CrmCallsListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof crmCallsList>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getCrmCallsListQueryOptions(
+    tenantId,
+    projectId,
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getCrmCallsStartUrl = (tenantId: string, projectId: string) => {
+  return `/apix/crm/tenants/${tenantId}/projects/${projectId}/calls/rooms/`;
+};
+
+export const crmCallsStart = async (
+  tenantId: string,
+  projectId: string,
+  callCreate?: CallCreate,
+  options?: Parameters<typeof djangoFetch>[1],
+): Promise<CallStarted> => {
+  return djangoFetch<CallStarted>(getCrmCallsStartUrl(tenantId, projectId), {
+    ...options,
+    method: "POST",
+    headers: getHeaders(
+      { "Content-Type": "application/json" },
+      options?.headers,
+    ),
+    body: JSON.stringify(callCreate),
+    schema: CallStarted,
+  });
+};
+
+export const getCrmCallsStartMutationKey = () => ["crmCallsStart"] as const;
+
+export const getCrmCallsStartMutationOptions = <
+  TError = ErrorType<CallError>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof crmCallsStart>>,
+    TError,
+    CrmCallsStartMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof djangoFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof crmCallsStart>>,
+  TError,
+  CrmCallsStartMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCrmCallsStartMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof crmCallsStart>>,
+    CrmCallsStartMutationVariables
+  > = (props) => {
+    const { tenantId, projectId, data } = props ?? {};
+
+    return crmCallsStart(tenantId, projectId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CrmCallsStartMutationResult = NonNullable<
+  Awaited<ReturnType<typeof crmCallsStart>>
+>;
+export type CrmCallsStartMutationBody = BodyType<CallCreate> | undefined;
+export type CrmCallsStartMutationError = ErrorType<CallError>;
+export type CrmCallsStartMutationVariables = {
+  tenantId: string;
+  projectId: string;
+  data?: BodyType<CallCreate>;
+};
+
+export const useCrmCallsStart = <
+  TError = ErrorType<CallError>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof crmCallsStart>>,
+      TError,
+      CrmCallsStartMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof crmCallsStart>>,
+  TError,
+  CrmCallsStartMutationVariables,
+  TContext
+> => {
+  return useMutation(getCrmCallsStartMutationOptions(options), queryClient);
+};
+export const getCrmCallsDetailUrl = (
+  tenantId: string,
+  projectId: string,
+  roomId: string,
+) => {
+  return `/apix/crm/tenants/${tenantId}/projects/${projectId}/calls/rooms/${roomId}/`;
+};
+
+export const crmCallsDetail = async (
+  tenantId: string,
+  projectId: string,
+  roomId: string,
+  options?: Parameters<typeof djangoFetch>[1],
+): Promise<CallDetail> => {
+  return djangoFetch<CallDetail>(
+    getCrmCallsDetailUrl(tenantId, projectId, roomId),
+    {
+      ...options,
+      method: "GET",
+
+      schema: CallDetail,
+    },
+  );
+};
+
+export const getCrmCallsDetailQueryKey = (
+  tenantId: string,
+  projectId: string,
+  roomId: string,
+) => {
+  return [
+    `/apix/crm/tenants/${tenantId}/projects/${projectId}/calls/rooms/${roomId}/`,
+  ] as const;
+};
+
+export const getCrmCallsDetailQueryOptions = <
+  TData = Awaited<ReturnType<typeof crmCallsDetail>>,
+  TError = ErrorType<CallError>,
+>(
+  tenantId: string,
+  projectId: string,
+  roomId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof crmCallsDetail>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getCrmCallsDetailQueryKey(tenantId, projectId, roomId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof crmCallsDetail>>> = ({
+    signal,
+  }) =>
+    crmCallsDetail(tenantId, projectId, roomId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      tenantId !== null &&
+      tenantId !== undefined &&
+      projectId !== null &&
+      projectId !== undefined &&
+      roomId !== null &&
+      roomId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof crmCallsDetail>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type CrmCallsDetailQueryResult = NonNullable<
+  Awaited<ReturnType<typeof crmCallsDetail>>
+>;
+export type CrmCallsDetailQueryError = ErrorType<CallError>;
+
+export function useCrmCallsDetail<
+  TData = Awaited<ReturnType<typeof crmCallsDetail>>,
+  TError = ErrorType<CallError>,
+>(
+  tenantId: string,
+  projectId: string,
+  roomId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof crmCallsDetail>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof crmCallsDetail>>,
+          TError,
+          Awaited<ReturnType<typeof crmCallsDetail>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useCrmCallsDetail<
+  TData = Awaited<ReturnType<typeof crmCallsDetail>>,
+  TError = ErrorType<CallError>,
+>(
+  tenantId: string,
+  projectId: string,
+  roomId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof crmCallsDetail>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof crmCallsDetail>>,
+          TError,
+          Awaited<ReturnType<typeof crmCallsDetail>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useCrmCallsDetail<
+  TData = Awaited<ReturnType<typeof crmCallsDetail>>,
+  TError = ErrorType<CallError>,
+>(
+  tenantId: string,
+  projectId: string,
+  roomId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof crmCallsDetail>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useCrmCallsDetail<
+  TData = Awaited<ReturnType<typeof crmCallsDetail>>,
+  TError = ErrorType<CallError>,
+>(
+  tenantId: string,
+  projectId: string,
+  roomId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof crmCallsDetail>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getCrmCallsDetailQueryOptions(
+    tenantId,
+    projectId,
+    roomId,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getCrmCallsEndUrl = (
+  tenantId: string,
+  projectId: string,
+  roomId: string,
+) => {
+  return `/apix/crm/tenants/${tenantId}/projects/${projectId}/calls/rooms/${roomId}/close/`;
+};
+
+export const crmCallsEnd = async (
+  tenantId: string,
+  projectId: string,
+  roomId: string,
+  options?: Parameters<typeof djangoFetch>[1],
+): Promise<CallEnded> => {
+  return djangoFetch<CallEnded>(
+    getCrmCallsEndUrl(tenantId, projectId, roomId),
+    {
+      ...options,
+      method: "POST",
+
+      schema: CallEnded,
+    },
+  );
+};
+
+export const getCrmCallsEndMutationKey = () => ["crmCallsEnd"] as const;
+
+export const getCrmCallsEndMutationOptions = <
+  TError = ErrorType<CallError>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof crmCallsEnd>>,
+    TError,
+    CrmCallsEndMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof djangoFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof crmCallsEnd>>,
+  TError,
+  CrmCallsEndMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCrmCallsEndMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof crmCallsEnd>>,
+    CrmCallsEndMutationVariables
+  > = (props) => {
+    const { tenantId, projectId, roomId } = props ?? {};
+
+    return crmCallsEnd(tenantId, projectId, roomId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CrmCallsEndMutationResult = NonNullable<
+  Awaited<ReturnType<typeof crmCallsEnd>>
+>;
+
+export type CrmCallsEndMutationError = ErrorType<CallError>;
+export type CrmCallsEndMutationVariables = {
+  tenantId: string;
+  projectId: string;
+  roomId: string;
+};
+
+export const useCrmCallsEnd = <
+  TError = ErrorType<CallError>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof crmCallsEnd>>,
+      TError,
+      CrmCallsEndMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof crmCallsEnd>>,
+  TError,
+  CrmCallsEndMutationVariables,
+  TContext
+> => {
+  return useMutation(getCrmCallsEndMutationOptions(options), queryClient);
+};
+export const getCrmCallsEnterUrl = (
+  tenantId: string,
+  projectId: string,
+  roomId: string,
+) => {
+  return `/apix/crm/tenants/${tenantId}/projects/${projectId}/calls/rooms/${roomId}/enter/`;
+};
+
+export const crmCallsEnter = async (
+  tenantId: string,
+  projectId: string,
+  roomId: string,
+  options?: Parameters<typeof djangoFetch>[1],
+): Promise<CallEntered> => {
+  return djangoFetch<CallEntered>(
+    getCrmCallsEnterUrl(tenantId, projectId, roomId),
+    {
+      ...options,
+      method: "POST",
+
+      schema: CallEntered,
+    },
+  );
+};
+
+export const getCrmCallsEnterMutationKey = () => ["crmCallsEnter"] as const;
+
+export const getCrmCallsEnterMutationOptions = <
+  TError = ErrorType<CallError>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof crmCallsEnter>>,
+    TError,
+    CrmCallsEnterMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof djangoFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof crmCallsEnter>>,
+  TError,
+  CrmCallsEnterMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCrmCallsEnterMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof crmCallsEnter>>,
+    CrmCallsEnterMutationVariables
+  > = (props) => {
+    const { tenantId, projectId, roomId } = props ?? {};
+
+    return crmCallsEnter(tenantId, projectId, roomId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CrmCallsEnterMutationResult = NonNullable<
+  Awaited<ReturnType<typeof crmCallsEnter>>
+>;
+
+export type CrmCallsEnterMutationError = ErrorType<CallError>;
+export type CrmCallsEnterMutationVariables = {
+  tenantId: string;
+  projectId: string;
+  roomId: string;
+};
+
+export const useCrmCallsEnter = <
+  TError = ErrorType<CallError>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof crmCallsEnter>>,
+      TError,
+      CrmCallsEnterMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof djangoFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof crmCallsEnter>>,
+  TError,
+  CrmCallsEnterMutationVariables,
+  TContext
+> => {
+  return useMutation(getCrmCallsEnterMutationOptions(options), queryClient);
+};
 export const getCrmDirectoryAccessUrl = (
   tenantId: string,
   projectId: string,

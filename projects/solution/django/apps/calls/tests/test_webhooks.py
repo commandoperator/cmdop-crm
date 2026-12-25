@@ -70,21 +70,21 @@ class WebhookTests(CallsFixture, TestCase):
 
     def event(self, name, **fields):
         return {"id": "EV_" + uuid4().hex[:12], "event": name, "createdAt": str(int(time.time())),
-                "room": {"name": self.call_room.slug, "sid": "RM_1"}, **fields}
+                "room": {"name": self.call_room.media_name, "sid": "RM_1"}, **fields}
 
     def publish(self, seat, track="TR_a1", kind="AUDIO", source="MICROPHONE"):
         return self.post(self.event("track_published", participant={"identity": seat.identity},
                                     track={"sid": track, "type": kind, "source": source}))
 
     def ended(self, egress_id, status="EGRESS_COMPLETE", path=None, track="TR_a1"):
-        info = {"egressId": egress_id, "roomName": self.call_room.slug, "status": status, "track": {"trackId": track},
-                "fileResults": [{"filename": path or f"{SPOOL}/{self.call_room.slug}/x/{track}-1.ogg", "size": "2048"}]}
+        info = {"egressId": egress_id, "roomName": self.call_room.media_name, "status": status, "track": {"trackId": track},
+                "fileResults": [{"filename": path or f"{SPOOL}/{self.call_room.media_name}/x/{track}-1.ogg", "size": "2048"}]}
         return self.post({**self.event("egress_ended"), "egressInfo": info})
 
     # --- the door
 
     def test_only_a_request_signed_by_this_stack_over_this_body_is_applied(self):
-        self.lk.live.add(self.call_room.slug)
+        self.lk.live.add(self.call_room.media_name)
         event = self.event("room_started")
         self.assertEqual(self.post(event, secret="x" * 48).status_code, 401)
         self.assertEqual(self.post(event, key="APIother").status_code, 401)
@@ -99,7 +99,7 @@ class WebhookTests(CallsFixture, TestCase):
         self.assertEqual(Call.objects.get().state, Call.State.LIVE)
 
     def test_a_replay_an_old_event_and_a_switched_off_deployment(self):
-        self.lk.live.add(self.call_room.slug)
+        self.lk.live.add(self.call_room.media_name)
         event = self.event("room_started")
         self.assertEqual(self.post(event).json(), {"outcome": "applied"})
         self.assertEqual(self.post(event).json(), {"outcome": "replay"})
@@ -120,7 +120,7 @@ class WebhookTests(CallsFixture, TestCase):
     def test_a_call_opens_only_while_livekit_says_the_room_runs_and_ends_once(self):
         self.assertEqual(self.post(self.event("room_started")).json(), {"outcome": "stale"})
         self.assertFalse(Call.objects.exists())
-        self.lk.live.add(self.call_room.slug)
+        self.lk.live.add(self.call_room.media_name)
         self.post(self.event("room_started"))
         self.post(self.event("room_started"))
         call = Call.objects.get()
@@ -143,24 +143,24 @@ class WebhookTests(CallsFixture, TestCase):
     # --- tracks and egress
 
     def test_each_audio_track_of_a_recorded_room_is_captured_once_into_the_spool(self):
-        self.lk.live.add(self.call_room.slug)
+        self.lk.live.add(self.call_room.media_name)
         self.assertEqual(self.publish(self.guest).json(), {"outcome": "applied"})
         self.publish(self.guest)  # the same track again (another event id): no second egress
         self.assertEqual(len(self.lk.started), 1)
         room, track, path = self.lk.started[0]
         call = Call.objects.get()
-        self.assertEqual((room, track), (self.call_room.slug, "TR_a1"))
-        self.assertEqual(path, f"{SPOOL}/{self.call_room.slug}/{call.pk}/TR_a1-{{time}}")
+        self.assertEqual((room, track), (self.call_room.media_name, "TR_a1"))
+        self.assertEqual(path, f"{SPOOL}/{self.call_room.media_name}/{call.pk}/TR_a1-{{time}}")
         row = CallTrack.objects.get()
         self.assertEqual((row.seat, row.kind, row.egress_id, row.file_state), (self.guest, "audio", "EG_1", "pending"))
         # A track LiveKit already records (another starter won) is taken over, not started twice.
-        self.lk.running.append({"egressId": "EG_9", "roomName": self.call_room.slug, "track": {"trackId": "TR_b2"}})
+        self.lk.running.append({"egressId": "EG_9", "roomName": self.call_room.media_name, "track": {"trackId": "TR_b2"}})
         self.publish(self.host, track="TR_b2")
         self.assertEqual(len(self.lk.started), 1)
         self.assertEqual(CallTrack.objects.get(livekit_track_id="TR_b2").egress_id, "EG_9")
 
     def test_video_an_unrecorded_room_no_spool_and_strangers_record_nothing(self):
-        self.lk.live.add(self.call_room.slug)
+        self.lk.live.add(self.call_room.media_name)
         self.publish(self.guest, track="TR_v", kind="VIDEO", source="CAMERA")
         self.assertEqual(CallTrack.objects.get(livekit_track_id="TR_v").file_state, "none")
         self.assertEqual(self.post(self.event("track_published", participant={"identity": "EG_recorder"},
@@ -174,7 +174,7 @@ class WebhookTests(CallsFixture, TestCase):
         self.assertEqual(self.lk.started, [])
 
     def test_livekit_down_leaves_nothing_and_the_redelivery_applies(self):
-        self.lk.live.add(self.call_room.slug)
+        self.lk.live.add(self.call_room.media_name)
         self.lk.down = True
         event = self.event("track_published", participant={"identity": self.guest.identity},
                            track={"sid": "TR_a1", "type": "AUDIO"})
@@ -185,13 +185,13 @@ class WebhookTests(CallsFixture, TestCase):
         self.assertEqual(CallTrack.objects.get().egress_id, "EG_1")
 
     def test_egress_end_stores_the_file_once_and_failures_are_kept_by_their_status_word(self):
-        self.lk.live.add(self.call_room.slug)
+        self.lk.live.add(self.call_room.media_name)
         self.publish(self.guest)
         self.publish(self.host, track="TR_b2")
         self.assertEqual(self.ended("EG_1").json(), {"outcome": "applied"})
         row = CallTrack.objects.get(livekit_track_id="TR_a1")
         self.assertEqual((row.file_state, row.file_size), ("stored", 2048))
-        self.assertTrue(row.file_path.startswith(f"{SPOOL}/{self.call_room.slug}/"))
+        self.assertTrue(row.file_path.startswith(f"{SPOOL}/{self.call_room.media_name}/"))
         self.assertEqual(self.ended("EG_1", status="EGRESS_FAILED").json(), {"outcome": "stale"})
         self.assertEqual(self.ended("EG_2", status="EGRESS_ACTIVE", track="TR_b2").json(), {"outcome": "stale"})
         self.assertEqual(self.ended("EG_2", status="EGRESS_LIMIT_REACHED", track="TR_b2").json(), {"outcome": "applied"})
@@ -200,7 +200,7 @@ class WebhookTests(CallsFixture, TestCase):
         self.assertEqual(Call.objects.get().error, "EGRESS_LIMIT_REACHED")
 
     def test_a_file_reported_outside_the_spool_is_refused(self):
-        self.lk.live.add(self.call_room.slug)
+        self.lk.live.add(self.call_room.media_name)
         self.publish(self.guest)
         self.ended("EG_1", path="/etc/passwd")
         row = CallTrack.objects.get()
@@ -210,11 +210,11 @@ class WebhookTests(CallsFixture, TestCase):
         self.assertEqual(CallTrack.objects.get(livekit_track_id="TR_c3").file_state, "failed")
 
     def test_egress_started_fills_a_missing_id_and_retention_takes_a_guest_recordings(self):
-        self.lk.live.add(self.call_room.slug)
+        self.lk.live.add(self.call_room.media_name)
         self.configure(egress_path=None)
         self.publish(self.guest, track="TR_s")
         CallTrack.objects.filter(livekit_track_id="TR_s").update(file_state="pending")
-        info = {"egressId": "EG_7", "roomName": self.call_room.slug, "track": {"trackId": "TR_s"}}
+        info = {"egressId": "EG_7", "roomName": self.call_room.media_name, "track": {"trackId": "TR_s"}}
         self.assertEqual(self.post({**self.event("egress_started"), "egressInfo": info}).json(), {"outcome": "applied"})
         self.assertEqual(CallTrack.objects.get().egress_id, "EG_7")
         Seat.objects.filter(pk=self.guest.pk).update(created_at=timezone.now() - timedelta(days=91))

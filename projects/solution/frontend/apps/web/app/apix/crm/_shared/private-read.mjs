@@ -13,12 +13,12 @@ function json(body, status, extra = {}) {
 }
 
 // Query policy: `true` allows one canonical `after` cursor (the original behaviour). An object may also allow one canonical lowercase `revision_id` that pins a draft
-// revision, and fix upstream parameters the browser cannot set.
+// revision, fix upstream parameters the browser cannot set, and name a parameter with the only words it may hold (`choices`).
 function queryPolicy(option) {
   return typeof option === "object" && option !== null
     ? { after: !!option.after, revision: !!option.revision, fixed: option.fixed ?? {},
-        timeoutMs: option.timeoutMs ?? 5000 }
-    : { after: !!option, revision: false, fixed: {}, timeoutMs: 5000 };
+        timeoutMs: option.timeoutMs ?? 5000, choices: option.choices ?? {} }
+    : { after: !!option, revision: false, fixed: {}, timeoutMs: 5000, choices: {} };
 }
 
 // The route supplies its fixed path builder and its allowlist of response fields.
@@ -28,7 +28,7 @@ function queryPolicy(option) {
  * @param {string} path
  * @param {string} subject
  * @param {(body: any, after: string | null, revision: string | null) => unknown} project
- * @param {boolean | { after?: boolean, revision?: boolean, fixed?: Record<string, string>, timeoutMs?: number }} [allowAfter]
+ * @param {boolean | { after?: boolean, revision?: boolean, fixed?: Record<string, string>, timeoutMs?: number, choices?: Record<string, string[]> }} [allowAfter]
  */
 export async function readPrivate(request, ids, path, subject, project, allowAfter = false) {
   const policy = queryPolicy(allowAfter);
@@ -52,6 +52,9 @@ export async function readPrivate(request, ids, path, subject, project, allowAft
     // Notes beside one record.
     (ids.length === 3 && ['contact', 'company', 'lead', 'deal'].some(kind =>
       path === `/apix/crm/tenants/${ids[0]}/projects/${ids[1]}/notes/${kind}/${ids[2]}/`)) ||
+    // Calls, only where the section is switched on (CRM_WEB_CALLS_HOST).
+    (process.env.CRM_WEB_CALLS_HOST === "enabled" && ["access/", "list/", ...(ids.length === 3 ? [`rooms/${ids[2]}/`] : [])].some(tail =>
+      path === `/apix/crm/tenants/${ids[0]}/projects/${ids[1]}/calls/${tail}`)) ||
     // People: the project's directory reads. Writes have their own routes through private-write.mjs.
     /^\/apix\/crm\/tenants\/[0-9a-f-]{36}\/projects\/[0-9a-f-]{36}\/directory\/(?:contact|company)\/(?:[0-9a-f-]{36}\/(?:affiliations\/)?)?$/.test(path)
       && path.startsWith(`/apix/crm/tenants/${ids[0]}/projects/${ids[1]}/directory/`));
@@ -74,6 +77,8 @@ export async function readPrivate(request, ids, path, subject, project, allowAft
       } else if (name === "revision_id" && policy.revision && uuid.test(value) && value === value.toLowerCase()) {
         revision = value;
         upstream.searchParams.set("revision_id", value);
+      } else if (Object.hasOwn(policy.choices, name) && policy.choices[name].includes(value)) {
+        upstream.searchParams.set(name, value);
       } else {
         return json(["Unexpected query."], 400);
       }

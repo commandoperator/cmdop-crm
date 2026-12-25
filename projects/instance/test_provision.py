@@ -14,7 +14,7 @@ SOURCE = (KIT.parent / "docker/web-production/runtime-role.sql").read_text()
 def from_provision(name):
     tree = ast.parse((KIT / "provision.py").read_text())
     nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name or isinstance(n, ast.Assign)
-             and n.targets[0].id.startswith(("MARK_", "CONVERT_", "MOVE_", "INTAKE_", "ASSISTANT_"))]
+             and n.targets[0].id.startswith(("MARK_", "CONVERT_", "MOVE_", "INTAKE_", "ASSISTANT_", "CALLS_"))]
     scope = {"re": re}
     exec(compile(ast.Module(nodes, []), "provision.py", "exec"), scope)
     return scope[name]
@@ -44,6 +44,22 @@ class WebGrants(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 web_grants()(SOURCE + extra, "demo_web")
 
+
+
+class CallsGrants(unittest.TestCase):
+    def test_a_room_and_its_seats_with_the_rights_of_the_core_deployment(self):
+        core = re.sub(r"--[^\n]*", "", (KIT.parent / "docker/web-production/calls-role.sql").read_text())
+
+        def rights(source):
+            found = set()
+            for inserts, columns, table in re.findall(r"GRANT (INSERT), UPDATE \(([^)]*)\) ON (\w+) TO demo_web;", source):
+                found |= {(table, inserts), *((table, c.strip()) for c in columns.split(","))}
+            return found
+
+        ours = from_provision("calls_grants")("demo_web")
+        self.assertEqual(rights(ours), rights(core.replace("crm_web_runtime", "demo_web")))
+        self.assertEqual(len(rights(ours)), 8)
+        self.assertNotIn("DELETE", ours + core)
 
 
 class MarkGrants(unittest.TestCase):

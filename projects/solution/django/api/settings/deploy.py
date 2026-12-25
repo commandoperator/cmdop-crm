@@ -29,6 +29,8 @@ CORE_APPS = (
 SALES_APP = "apps.crm.apps.sales.apps.SalesConfig"
 # The assistant (apps.crm.apps.assistant.queue). A deployment turns it on with `assistant`; its engine runs in another container.
 ASSISTANT_APP = "apps.crm.apps.assistant.apps.AssistantConfig"
+# Video calls (apps.calls). A deployment turns the section on with `calls`; without a media server it stays closed.
+CALLS_APP = "apps.calls.apps.CallsConfig"
 ROLES = ("web", "mail", "send")
 _HOST = re.compile(r"^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
 _SERVICE = re.compile(r"^[a-z][a-z0-9_-]{1,62}$")
@@ -60,6 +62,8 @@ class Deploy:
     intake_db_user: str = ""
     # The chat with an agent beside the CRM's pages. Needs the worker's key and container.
     assistant: bool = False
+    # Staff start a call and invite a person by a personal link. Needs a media server and the guest page beside it (CRM_CALLS_*).
+    calls: bool = False
 
     def __post_init__(self):
         if not _HOST.match(self.host):
@@ -95,13 +99,16 @@ class Deploy:
 
         if type(self.assistant) is not bool or (self.assistant and not self.sales):
             raise ValueError("Deploy.assistant is true or false, and needs sales")
+        if type(self.calls) is not bool:
+            raise ValueError("Deploy.calls is true or false")
 
     @property
     def site_url(self) -> str:
         return f"https://{self.host}"
 
     def project_apps(self) -> list:
-        return [*CORE_APPS, *([SALES_APP] if self.sales else []), *([ASSISTANT_APP] if self.assistant else []), *self.consumer_apps]
+        return [*CORE_APPS, *([SALES_APP] if self.sales else []), *([ASSISTANT_APP] if self.assistant else []),
+                *([CALLS_APP] if self.calls else []), *self.consumer_apps]
 
     def security_domains(self, role: str) -> list:
         if role not in ROLES:

@@ -264,7 +264,7 @@ function CallBody({ call, props, inlineSeats }: { call: CallDetail; props: Calls
         </p>
       </header>
       {inlineSeats ? <section aria-label="People on the call"><SeatList seats={call.seats} props={props} /></section> : null}
-      {pending[call.state] ? <p className="text-sm text-muted-foreground" role="status">{pending[call.state]}</p> : null}
+      {pending[call.state] && (call.recorded || call.state === 'unopened') ? <p className="text-sm text-muted-foreground" role="status">{pending[call.state]}</p> : null}
       {call.summary ? (
         <section>
           <h3 className="mb-1 text-sm font-semibold">Summary</h3>

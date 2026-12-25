@@ -18,6 +18,13 @@ import type { AssistantStop } from "../../models/assistantStop.zod";
 import type { AssistantThread } from "../../models/assistantThread.zod";
 import type { AssistantThreadList } from "../../models/assistantThreadList.zod";
 import type { Board } from "../../models/board.zod";
+import type { CallAccess } from "../../models/callAccess.zod";
+import type { CallCreate } from "../../models/callCreate.zod";
+import type { CallDetail } from "../../models/callDetail.zod";
+import type { CallEnded } from "../../models/callEnded.zod";
+import type { CallEntered } from "../../models/callEntered.zod";
+import type { CallPage } from "../../models/callPage.zod";
+import type { CallStarted } from "../../models/callStarted.zod";
 import type { ChannelAdd } from "../../models/channelAdd.zod";
 import type { ChannelRetire } from "../../models/channelRetire.zod";
 import type { ContactChannels } from "../../models/contactChannels.zod";
@@ -86,6 +93,12 @@ import {
   getCrmAssistantStopResponseMock,
   getCrmAssistantThreadResponseMock,
   getCrmAssistantThreadsResponseMock,
+  getCrmCallsAccessResponseMock,
+  getCrmCallsDetailResponseMock,
+  getCrmCallsEndResponseMock,
+  getCrmCallsEnterResponseMock,
+  getCrmCallsListResponseMock,
+  getCrmCallsStartResponseMock,
   getCrmDirectoryAccessResponseMock,
   getCrmDirectoryAffiliationSetResponseMock,
   getCrmDirectoryAffiliationsResponseMock,
@@ -148,6 +161,12 @@ export {
   getCrmAssistantThreadsResponseMock,
   getCrmAssistantAskResponseMock,
   getCrmAssistantThreadResponseMock,
+  getCrmCallsAccessResponseMock,
+  getCrmCallsListResponseMock,
+  getCrmCallsStartResponseMock,
+  getCrmCallsDetailResponseMock,
+  getCrmCallsEndResponseMock,
+  getCrmCallsEnterResponseMock,
   getCrmDirectoryAccessResponseMock,
   getCrmDirectoryListResponseMock,
   getCrmDirectoryCreateResponseMock,
@@ -482,6 +501,216 @@ export const getCrmAssistantThreadMockHandler = (
             ? await overrideResponse(info)
             : overrideResponse
           : getCrmAssistantThreadResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getCrmCallsAccessMockHandler = (
+  overrideResponse?:
+    | CallAccess
+    | ((
+        info: Parameters<
+          HttpResponseResolver<{ tenantId: string; projectId: string }>
+        >[0],
+      ) => Promise<CallAccess> | CallAccess),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get<{ tenantId: string; projectId: string }>(
+    "*/apix/crm/tenants/:tenantId/projects/:projectId/calls/access/",
+    async (
+      info: Parameters<
+        HttpResponseResolver<{ tenantId: string; projectId: string }>
+      >[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getCrmCallsAccessResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getCrmCallsListMockHandler = (
+  overrideResponse?:
+    | CallPage
+    | ((
+        info: Parameters<
+          HttpResponseResolver<{ tenantId: string; projectId: string }>
+        >[0],
+      ) => Promise<CallPage> | CallPage),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get<{ tenantId: string; projectId: string }>(
+    "*/apix/crm/tenants/:tenantId/projects/:projectId/calls/list/",
+    async (
+      info: Parameters<
+        HttpResponseResolver<{ tenantId: string; projectId: string }>
+      >[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getCrmCallsListResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getCrmCallsStartMockHandler = (
+  overrideResponse?:
+    | CallStarted
+    | ((
+        info: Parameters<
+          HttpResponseResolver<
+            { tenantId: string; projectId: string },
+            CallCreate
+          >
+        >[0],
+      ) => Promise<CallStarted> | CallStarted),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post<{ tenantId: string; projectId: string }, CallCreate>(
+    "*/apix/crm/tenants/:tenantId/projects/:projectId/calls/rooms/",
+    async (
+      info: Parameters<
+        HttpResponseResolver<
+          { tenantId: string; projectId: string },
+          CallCreate
+        >
+      >[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getCrmCallsStartResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getCrmCallsDetailMockHandler = (
+  overrideResponse?:
+    | CallDetail
+    | ((
+        info: Parameters<
+          HttpResponseResolver<{
+            tenantId: string;
+            projectId: string;
+            roomId: string;
+          }>
+        >[0],
+      ) => Promise<CallDetail> | CallDetail),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get<{ tenantId: string; projectId: string; roomId: string }>(
+    "*/apix/crm/tenants/:tenantId/projects/:projectId/calls/rooms/:roomId/",
+    async (
+      info: Parameters<
+        HttpResponseResolver<{
+          tenantId: string;
+          projectId: string;
+          roomId: string;
+        }>
+      >[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getCrmCallsDetailResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getCrmCallsEndMockHandler = (
+  overrideResponse?:
+    | CallEnded
+    | ((
+        info: Parameters<
+          HttpResponseResolver<{
+            tenantId: string;
+            projectId: string;
+            roomId: string;
+          }>
+        >[0],
+      ) => Promise<CallEnded> | CallEnded),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post<{ tenantId: string; projectId: string; roomId: string }>(
+    "*/apix/crm/tenants/:tenantId/projects/:projectId/calls/rooms/:roomId/close/",
+    async (
+      info: Parameters<
+        HttpResponseResolver<{
+          tenantId: string;
+          projectId: string;
+          roomId: string;
+        }>
+      >[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getCrmCallsEndResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getCrmCallsEnterMockHandler = (
+  overrideResponse?:
+    | CallEntered
+    | ((
+        info: Parameters<
+          HttpResponseResolver<{
+            tenantId: string;
+            projectId: string;
+            roomId: string;
+          }>
+        >[0],
+      ) => Promise<CallEntered> | CallEntered),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post<{ tenantId: string; projectId: string; roomId: string }>(
+    "*/apix/crm/tenants/:tenantId/projects/:projectId/calls/rooms/:roomId/enter/",
+    async (
+      info: Parameters<
+        HttpResponseResolver<{
+          tenantId: string;
+          projectId: string;
+          roomId: string;
+        }>
+      >[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getCrmCallsEnterResponseMock(),
         { status: 200 },
       );
     },
@@ -2514,6 +2743,12 @@ export const getCrmMock = () => [
   getCrmAssistantThreadsMockHandler(),
   getCrmAssistantAskMockHandler(),
   getCrmAssistantThreadMockHandler(),
+  getCrmCallsAccessMockHandler(),
+  getCrmCallsListMockHandler(),
+  getCrmCallsStartMockHandler(),
+  getCrmCallsDetailMockHandler(),
+  getCrmCallsEndMockHandler(),
+  getCrmCallsEnterMockHandler(),
   getCrmDirectoryAccessMockHandler(),
   getCrmDirectoryListMockHandler(),
   getCrmDirectoryCreateMockHandler(),

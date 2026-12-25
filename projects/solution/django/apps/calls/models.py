@@ -1,13 +1,14 @@
-"""Rooms and seats. A room belongs to one organization and one project; its slug is the shareable link and the
+"""Rooms and seats. A room belongs to one organization and one project; its slug is the shareable link, never the
 LiveKit room name: random, no personal data. A seat is staff (a user), a known client (a contact, personal link) or a
 guest who gave a name and e-mail (general link)."""
 import secrets
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
 
+MEDIA_PREFIX = "crm-"
 SLUG_ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789"
 
 
@@ -47,6 +48,22 @@ class Room(models.Model):
                                    | Q(state="closed", closed_at__isnull=False), name="crm_calls_room_closed_at"),
         ]
         indexes = [models.Index(fields=["tenant", "project", "-created_at"], name="crm_calls_room_project")]
+
+    @property
+    def media_name(self) -> str:
+        """What the media server calls this room. Never the slug: that opens the call, and the server writes names into its logs and events."""
+        return f"{MEDIA_PREFIX}{self.pk}"
+
+    @classmethod
+    def pk_of(cls, media_name):
+        """The room's key in such a name, or None for a room that is not ours."""
+        if type(media_name) is not str or not media_name.startswith(MEDIA_PREFIX):
+            return None
+        try:
+            pk = UUID(media_name.removeprefix(MEDIA_PREFIX))
+        except ValueError:
+            return None
+        return pk if media_name == f"{MEDIA_PREFIX}{pk}" else None
 
 
 class Seat(models.Model):

@@ -11,7 +11,7 @@ const config: NextConfig = {
   // CRM does not use the nextjs config helper until the framework proxy is settled.
   transpilePackages: [
     "@djangocfg/analytics", "@djangocfg/api", "@djangocfg/devtools", "@djangocfg/i18n", "@djangocfg/layouts",
-    "@djangocfg/realtime", "@djangocfg/ui-core", "@reforms-crm/ui", "@reforms-crm/conversations",
+    "@djangocfg/realtime", "@djangocfg/ui-core", "@reforms-crm/ui", "@reforms-crm/conversations", "@reforms-crm/call-room",
     "@reforms-crm/deployment-profiles",
     // The reply editor (@djangocfg/widget-editor/markdown) and the widget packages it pulls in also ship TypeScript.
     "@djangocfg/widget-chat", "@djangocfg/widget-media", "@djangocfg/widget-data", "@djangocfg/widget-editor", "@djangocfg/widget-kit", "@djangocfg/widget-map",

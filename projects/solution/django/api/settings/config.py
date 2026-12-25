@@ -70,6 +70,12 @@ config = DjangoConfig(
         "AssistantRunnerEnum": [("ready", "ready"), ("unavailable", "unavailable")],
         "AssistantDecisionEnum": [("allow", "allow"), ("deny", "deny")],
         "AssistantFocusKindEnum": [(v, v) for v in ("contact", "deal", "lead", "thread")],
+        # Calls: a room, and the answer to entering it.
+        "QueueEnum": [(v, v) for v in ("reply", "waiting", "done", "automatic", "archived", "muted", "snoozed")],
+        "CallQueueEnum": [(v, v) for v in ("live", "follow-up", "all")],
+        "CallRoomStateEnum": [("open", "open"), ("closed", "closed")],
+        "CallEnteredStateEnum": [("joined", "joined")],
+        "CallSeatRoleEnum": [("host", "host"), ("guest", "guest")],
         "AssistantProposalKindEnum": [(v, v) for v in ("reply_draft", "follow_up_date", "stage_move", "note")],
     }),
     email=EmailConfig(backend="memory"),

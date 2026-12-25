@@ -22,7 +22,7 @@ from apps.access.models import ProjectAccess
 from apps.access.services import AccessUnavailable
 from apps.crm.apps.contacts.models import ContactProject, ContactRestriction
 
-from . import conf, throttle
+from . import conf, livekit, throttle
 from .models import Room, Seat
 from .tokens import mint_join_token
 
@@ -59,24 +59,20 @@ def _settings():
     return cfg
 
 
-def _access(actor_id, tenant_id, project_id) -> ProjectAccess:
+def _access(actor_id, tenant_id, project_id, *, use=True) -> ProjectAccess:
     access = (ProjectAccess.objects.using(ALIAS).select_related("project", "membership")
               .filter(membership__user_id=actor_id, membership__enabled=True, membership__tenant_id=tenant_id,
                       membership__tenant__enabled=True, project_id=project_id, project__tenant_id=tenant_id,
-                      project__enabled=True, calls_use=True).first())
+                      project__enabled=True, **({"calls_use": True} if use else {})).first())
     if access is None:
         raise AccessUnavailable()
     return access
 
 
 def call_access(*, actor_id, tenant_id, project_id) -> dict:
-    """UI affordance only: is the section on here, and may this person start calls in this project."""
-    try:
-        _access(actor_id, tenant_id, project_id)
-        allowed = True
-    except AccessUnavailable:
-        allowed = False
-    return {"available": conf.current().available, "can_use": allowed}
+    """UI affordance only: is the section on here, and may this person start calls in this project. A stranger to the project is refused."""
+    access = _access(actor_id, tenant_id, project_id, use=False)
+    return {"available": conf.current().available, "can_use": access.calls_use}
 
 
 def _room(actor_id, tenant_id, project_id, room_id, *, lock=False) -> Room:
@@ -94,7 +90,7 @@ def _digest(claim: str) -> str:
 
 def _grant(cfg, room: Room, seat: Seat, name: str, claim: str | None = None) -> JoinGrant:
     Seat.objects.using(ALIAS).filter(pk=seat.pk).update(joined_at=timezone.now())
-    token = mint_join_token(cfg, room=room.slug, identity=seat.identity, role=seat.role, name=name)
+    token = mint_join_token(cfg, room=room.media_name, identity=seat.identity, role=seat.role, name=name)
     return JoinGrant("joined", token=token, server_url=cfg.livekit_url, identity=seat.identity, claim=claim)
 
 
@@ -143,13 +139,21 @@ def release_personal_seat(*, actor_id, tenant_id, project_id, room_id) -> bool:
 
 
 def close(*, actor_id, tenant_id, project_id, room_id) -> bool:
+    """Close the link for good, then end the call for everyone in it. The link closes first and stays closed when the media
+    server does not answer (`LiveKitUnavailable`): asking again ends the call then."""
     _settings()
+    closed, name = _close_link(actor_id, tenant_id, project_id, room_id)
+    livekit.client().delete_room(name)
+    return closed
+
+
+def _close_link(actor_id, tenant_id, project_id, room_id) -> tuple[bool, str]:
     with transaction.atomic(using=ALIAS):
         room = _room(actor_id, tenant_id, project_id, room_id, lock=True)
         if room.state == Room.State.CLOSED:
-            return False
+            return False, room.media_name
         Room.objects.using(ALIAS).filter(pk=room.pk).update(state=Room.State.CLOSED, closed_at=timezone.now())
-        return True
+        return True, room.media_name
 
 
 def _form(name, email, phone):

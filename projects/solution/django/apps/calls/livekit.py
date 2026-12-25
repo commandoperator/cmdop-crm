@@ -52,6 +52,14 @@ class Client:
         return self._call("Egress", "StartTrackEgress",
                           {"roomName": room, "trackId": track_id, "file": {"filepath": filepath}}, roomRecord=True)
 
+    def delete_room(self, name: str) -> None:
+        """End the call for everyone in it. A room that is not there has ended already."""
+        try:
+            self._call("RoomService", "DeleteRoom", {"room": name}, roomCreate=True)
+        except LiveKitUnavailable:
+            if self.list_rooms([name]):
+                raise
+
     def room_is_live(self, name: str) -> bool:
         return any(r.get("name") == name for r in self.list_rooms([name]))
 

@@ -188,7 +188,7 @@ class PeopleHTTPTests(SeatPeopleFixture, TestCase):
         self.assertEqual([c["roomId"] for c in history.json()["calls"]], [str(self.general.id)])
         self.assertEqual(self.post(room + f"seats/{self.guest.id}/unlink/").json()["kind"], "guest")
         restricted = self.post(self.base() + "rooms/", {"contactId": str(known.id)})
-        self.assertEqual(restricted.status_code, 201)
+        self.assertEqual(restricted.status_code, 200)
         ContactRestriction.objects.create(tenant_id=self.tenant, contact_id=known.id, flag="contact", blocked=True)
         self.assertEqual(self.post(self.base() + "rooms/", {"contactId": str(known.id)}).status_code, 409)
 

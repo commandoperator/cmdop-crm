@@ -1,4 +1,4 @@
-/** What the room shows, as plain data: the LiveKit binding fills it; stories fill it by hand. */
+/** What the room shows, as plain data: the LiveKit binding (../live) fills it; stories fill it by hand. */
 
 export type Connection = 'connecting' | 'connected' | 'reconnecting';
 

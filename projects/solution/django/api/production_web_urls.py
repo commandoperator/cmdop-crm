@@ -84,6 +84,29 @@ def assistant_patterns():
     ]
 
 
+def calls_patterns():
+    """Only for a deployment with `Deploy.calls`: starting a call, its link, entering and ending it, and the guest's join by a personal link.
+
+    Who a guest is in People, recordings and the media server's own events are not served here.
+    """
+    if not apps.is_installed("apps.calls"):
+        return []
+    from apps.calls import api
+
+    calls = prefix + "projects/<uuid:project_id>/calls/"
+    room, post = calls + "rooms/<uuid:room_id>/", {"http_method_names": ["post"]}
+    return [
+        path(calls + "access/", api.CallAccessView.as_view(**read_only)),
+        path(calls + "list/", api.CallListView.as_view(**read_only)),
+        path(calls + "rooms/", api.RoomCollectionView.as_view(**post)),
+        path(room, api.CallDetailView.as_view(**read_only)),
+        path(room + "enter/", api.RoomEnterView.as_view(**post)),
+        path(room + "release-seat/", api.RoomReleaseSeatView.as_view(**post)),
+        path(room + "close/", api.RoomCloseView.as_view(**post)),
+        path("calls/join/<str:slug>/", api.JoinView.as_view(**post)),
+    ]
+
+
 def reply_patterns():
     """Only where sending is switched on (the protected host file is mounted): opening a reply, its draft, review, confirmation and receipt."""
     config = getattr(settings, "CRM_MAIL_REVIEW_HOST", None)
@@ -101,4 +124,4 @@ def reply_patterns():
     ]
 
 
-urlpatterns = [path("internal/web-health/", health), *reply_patterns(), *sales_patterns(), *assistant_patterns(), *workspace_patterns]
+urlpatterns = [path("internal/web-health/", health), *reply_patterns(), *sales_patterns(), *assistant_patterns(), *calls_patterns(), *workspace_patterns]

@@ -1,0 +1,6 @@
+@import "@djangocfg/ui-core/styles/full";
+@import "@djangocfg/ui-core/styles/presets/macos";
+@plugin "tailwindcss-animate";
+
+@source "../node_modules/@djangocfg/ui-core/src";
+@source "../../../packages/call-room/src";

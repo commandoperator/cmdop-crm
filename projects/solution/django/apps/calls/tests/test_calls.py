@@ -20,7 +20,7 @@ if not (apps.is_installed("apps.calls") and apps.is_installed("apps.crm.apps.con
 
 from apps.access.models import ProjectAccess, Project
 from apps.access.services import AccessUnavailable, provision_organization
-from apps.calls import conf, services
+from apps.calls import conf, livekit, services
 from apps.calls.models import Room, Seat
 from apps.calls.tokens import mint_join_token
 from apps.crm.apps.contacts.services import create_record
@@ -74,7 +74,7 @@ class SettingsTests(CallsSettingsMixin, SimpleTestCase):
         token = mint_join_token(conf.current(), room="abc", identity="s1", role="guest", name="Ann", now=1000)
         claims = jwt.decode(token, SECRET, algorithms=["HS256"], issuer=KEY, options={"verify_exp": False,
                                                                                     "verify_nbf": False})
-        self.assertEqual((claims["sub"], claims["name"], claims["exp"] - claims["nbf"]), ("s1", "Ann", 3600))
+        self.assertEqual((claims["sub"], claims["name"], claims["exp"] - claims["nbf"]), ("s1", "Ann", 600))
         self.assertEqual(claims["video"], {"room": "abc", "roomJoin": True, "canPublish": True, "canSubscribe": True,
                                            "canPublishData": False})
         host = jwt.decode(mint_join_token(conf.current(), room="abc", identity="h", role="host", name="H"), SECRET,
@@ -85,6 +85,10 @@ class SettingsTests(CallsSettingsMixin, SimpleTestCase):
 class CallsFixture(CallsSettingsMixin):
     def setUp(self):
         super().setUp()
+        self.media = mock.Mock(spec=livekit.Client)
+        patcher = mock.patch.object(livekit, "client", return_value=self.media)
+        patcher.start()
+        self.addCleanup(patcher.stop)
         User = get_user_model()
         self.staff = User.objects.create_user(email="staff@example.invalid", password=None)
         self.other = User.objects.create_user(email="other@example.invalid", password=None)
@@ -111,7 +115,9 @@ class RoomServiceTests(CallsFixture, TestCase):
         grant = services.enter(**self.scope, room_id=room.id, name="Mark")
         self.assertEqual(grant.state, "joined")
         claims = jwt.decode(grant.token, SECRET, algorithms=["HS256"], issuer=KEY)
-        self.assertEqual(claims["video"]["room"], room.slug)
+        self.assertEqual(claims["video"]["room"], f"crm-{room.pk}")
+        self.assertNotIn(room.slug, json.dumps(claims))  # the link is not told to the media server
+        self.assertEqual([Room.pk_of(n) for n in (room.media_name, room.slug, "crm-", f"crm-{str(room.pk).upper()}", None)], [room.pk, None, None, None, None])
         self.assertTrue(claims["video"]["roomAdmin"])
         again = services.enter(**self.scope, room_id=room.id, name="Mark")
         self.assertEqual(again.identity, grant.identity)
@@ -249,7 +255,7 @@ class CallsHTTPTests(CallsFixture, TestCase):
         self.assertEqual(access.json(), {"available": True, "canUse": True})
         self.assertEqual(access["Cache-Control"], "private, no-store")
         made = self.as_staff("post", self.base() + "rooms/", {"title": "Intro", "contactId": str(self.contact.id)})
-        self.assertEqual(made.status_code, 201, made.content)
+        self.assertEqual(made.status_code, 200, made.content)
         body = made.json()
         self.assertEqual(body["joinUrl"], f"https://crm-meet.example.invalid/j/{body['slug']}")
         self.assertTrue(body["personal"] and body["recorded"])
@@ -261,7 +267,13 @@ class CallsHTTPTests(CallsFixture, TestCase):
         self.assertEqual(self.public(body["slug"], {}, address="198.51.100.2").json(), {"state": "waiting"})
         self.assertEqual(self.as_staff("post", self.base() + f"rooms/{body['roomId']}/release-seat/").json(),
                          {"released": True})
-        self.assertEqual(self.as_staff("post", self.base() + f"rooms/{body['roomId']}/close/").json(), {"closed": True})
+        close = self.base() + f"rooms/{body['roomId']}/close/"
+        self.media.delete_room.side_effect = livekit.LiveKitUnavailable("down")
+        self.assertEqual(self.as_staff("post", close).status_code, 503)
+        self.assertEqual(self.public(body["slug"], {}).status_code, 403)  # the link is closed all the same
+        self.media.delete_room.side_effect = None
+        self.assertEqual(self.as_staff("post", close).json(), {"closed": False})  # asked again, the call ends
+        self.assertEqual(self.media.delete_room.call_args_list, [mock.call(f"crm-{body['roomId']}")] * 2)
         self.assertEqual(self.public(body["slug"], {}).status_code, 403)
 
     def test_every_staff_route_refuses_the_other_organization(self):
@@ -271,16 +283,42 @@ class CallsHTTPTests(CallsFixture, TestCase):
             for tenant, project in ((self.foreign, self.foreign_project.pk), (self.foreign, self.project.pk)):
                 with self.subTest(path=path, tenant=tenant):
                     response = self.as_staff(method, self.base(tenant, project) + path, user=self.staff)
-                    if path == "access/":
-                        self.assertFalse(response.status_code == 200 and response.json()["canUse"])
-                    else:
-                        self.assertEqual(response.status_code, 403, response.content)
+                    self.assertEqual(response.status_code, 403, response.content)
             other = self.as_staff(method, self.base() + path, user=self.other)
-            if path == "access/":
-                self.assertEqual(other.json()["canUse"], False)
-            else:
-                self.assertEqual(other.status_code, 403)
+            self.assertEqual(other.status_code, 403)
+        ProjectAccess.objects.filter(project=self.project, membership__user=self.staff).update(calls_use=False)
+        self.assertEqual(self.as_staff("get", self.base() + "access/").json(), {"available": True, "canUse": False})
+        self.assertEqual(self.as_staff("post", self.base() + "rooms/").status_code, 403)
         self.assertEqual(Room.objects.get(pk=room.pk).state, "open")
+
+    def test_a_room_that_is_gone_has_ended_and_one_that_stays_has_not(self):
+        media = livekit.Client(conf.current())
+        with mock.patch.object(livekit.Client, "_call", side_effect=[livekit.LiveKitUnavailable("404"), {}]) as call:
+            media.delete_room("abc")
+        self.assertEqual([c.args[1] for c in call.call_args_list], ["DeleteRoom", "ListRooms"])
+        with mock.patch.object(livekit.Client, "_call", side_effect=[livekit.LiveKitUnavailable("500"), {"rooms": [{"name": "abc"}]}]):
+            self.assertRaises(livekit.LiveKitUnavailable, media.delete_room, "abc")
+
+    @override_settings(MIDDLEWARE=[])
+    def test_guests_behind_the_page_count_apart(self):
+        """In production every join comes from the guest page's own address. Each guest spends their own tries, and nobody names another address
+        from outside Cloudflare."""
+        from django_cfg.core.edge import cloudflare_networks
+
+        cloudflare = str(cloudflare_networks()[0].network_address + 1)
+        proxy, page = "10.240.0.9", "10.240.3.42"
+
+        def join(guest, edge=cloudflare, **more):
+            return self.client.post("/calls/join/nosuchroom00/", data="{}", content_type="application/json", HTTP_HOST="localhost", REMOTE_ADDR=page,
+                                    HTTP_X_FORWARDED_FOR=f"{guest}, {edge}, {proxy}", HTTP_CF_CONNECTING_IP=guest, **more).status_code
+
+        self.configure(lookup_limit=3)
+        with self.assertNoLogs("django.request"):  # the link stands in the address
+            join("203.0.113.9")
+        self.assertEqual([join("203.0.113.7") for _ in range(4)], [403, 403, 403, 429])
+        self.assertEqual(join("203.0.113.8"), 403)
+        # Past Cloudflare the claimed address is not believed: all such tries count for the one that made them.
+        self.assertEqual([join(f"203.0.113.{n}", edge="198.51.100.9") for n in range(20, 24)], [403, 403, 403, 429])
 
     def test_the_public_join_says_the_same_for_every_refusal(self):
         self.turnstile()

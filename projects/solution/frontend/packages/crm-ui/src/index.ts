@@ -46,6 +46,8 @@ export { RowButton, LineButton, LinkButton, Segmented, stagePathRef } from './v2
 export type { V2Labels, V2LabelsInput } from './v2/shell';
 export type { V2Layout, V2PhoneView, V2Section, V2ShellProps } from './v2/shell';
 export { CallsDesk, callQueueLabel } from './v2/calls-desk';
+export { NewCallDialog } from './v2/new-call';
+export type { NewCallPeople, NewCallPerson } from './v2/new-call';
 export type {
   CallDetail, CallDetailState, CallListState, CallQueue, CallRow, CallSeat, CallState, CallStep, CallsDeskProps, TranscriptLine,
 } from './v2/calls-desk';

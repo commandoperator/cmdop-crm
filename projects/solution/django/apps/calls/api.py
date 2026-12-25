@@ -15,7 +15,10 @@ import httpx
 import jwt
 from django.db import transaction
 from django.utils.cache import patch_vary_headers
+from django_cfg.core.edge import get_client_ip
 from django_cfg.middleware.authentication import JWTAuthenticationWithLastLogin
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied, Throttled, ValidationError
 from rest_framework.parsers import JSONParser
@@ -52,7 +55,7 @@ class _Strict(serializers.Serializer):
         return super().to_internal_value(data)
 
 
-class RoomCreateSerializer(_Strict):
+class CallCreateSerializer(_Strict):
     title = serializers.CharField(max_length=200, required=False, allow_blank=True, default="")
     contactId = serializers.UUIDField(required=False, allow_null=True, default=None)
     recorded = serializers.BooleanField(required=False, default=True)
@@ -81,6 +84,98 @@ class _Conflict(PermissionDenied):
     def __init__(self, detail, suggestions=()):
         super().__init__(detail)
         self.suggestions = suggestions
+
+
+# What the staff's page reads, for the generated client. The answers themselves are built below, field by field.
+class CallErrorSerializer(serializers.Serializer):
+    detail = serializers.CharField()
+
+
+class CallAccessSerializer(serializers.Serializer):
+    available = serializers.BooleanField()
+    canUse = serializers.BooleanField()
+
+
+class CallRowSerializer(serializers.Serializer):
+    roomId = serializers.UUIDField()
+    title = serializers.CharField(allow_blank=True)
+    state = serializers.ChoiceField(choices=("open", "closed"))
+    recorded = serializers.BooleanField()
+    personal = serializers.BooleanField()
+    createdAt = serializers.DateTimeField()
+    closedAt = serializers.DateTimeField(allow_null=True)
+    seats = serializers.IntegerField(min_value=0)
+    unlinkedGuests = serializers.IntegerField(min_value=0)
+    people = serializers.ListField(child=serializers.CharField(), max_length=3)
+
+
+class CallStartedSerializer(serializers.Serializer):
+    roomId = serializers.UUIDField()
+    slug = serializers.CharField()
+    joinUrl = serializers.URLField()
+    personal = serializers.BooleanField()
+    personalExpiresAt = serializers.DateTimeField(allow_null=True)
+    recorded = serializers.BooleanField()
+
+
+class CallEnteredSerializer(serializers.Serializer):
+    state = serializers.ChoiceField(choices=("joined",))
+    token = serializers.CharField()
+    serverUrl = serializers.CharField()
+    identity = serializers.CharField()
+
+
+class CallEndedSerializer(serializers.Serializer):
+    closed = serializers.BooleanField()
+
+
+class CallPageSerializer(serializers.Serializer):
+    queue = serializers.ChoiceField(choices=reads.QUEUES)
+    calls = CallRowSerializer(many=True)
+    nextCursor = serializers.UUIDField(allow_null=True)
+
+
+class CallPersonalSerializer(serializers.Serializer):
+    contactId = serializers.UUIDField()
+    name = serializers.CharField()
+    expiresAt = serializers.DateTimeField()
+
+
+class CallSuggestionSerializer(serializers.Serializer):
+    contactId = serializers.UUIDField()
+    name = serializers.CharField()
+
+
+class CallSeatSerializer(serializers.Serializer):
+    seatId = serializers.UUIDField()
+    role = serializers.ChoiceField(choices=("host", "guest"))
+    kind = serializers.CharField()
+    name = serializers.CharField(allow_blank=True)
+    email = serializers.CharField(allow_blank=True, allow_null=True)
+    phone = serializers.CharField(allow_blank=True, allow_null=True)
+    contactId = serializers.UUIDField(allow_null=True)
+    suggestions = CallSuggestionSerializer(many=True)
+    joinedAt = serializers.DateTimeField(allow_null=True)
+
+
+class CallDetailSerializer(serializers.Serializer):
+    roomId = serializers.UUIDField()
+    title = serializers.CharField(allow_blank=True)
+    state = serializers.ChoiceField(choices=("open", "closed"))
+    recorded = serializers.BooleanField()
+    linkEnabled = serializers.BooleanField()
+    joinUrl = serializers.URLField(allow_null=True)
+    personal = CallPersonalSerializer(allow_null=True)
+    createdAt = serializers.DateTimeField()
+    closedAt = serializers.DateTimeField(allow_null=True)
+    seats = CallSeatSerializer(many=True)
+
+
+def _described(operation, answer, *, room=False, query=(), request=None, conflict=False, busy=False):
+    names = ("tenant_id", "project_id", *(("room_id",) if room else ()))
+    errors = {401: CallErrorSerializer, 403: CallErrorSerializer, **({409: CallErrorSerializer} if conflict else {}), **({503: CallErrorSerializer} if busy else {})}
+    return extend_schema(tags=["crm"], operation_id=operation, request=request, responses={200: answer, **errors},
+                         parameters=[*(OpenApiParameter(n, OpenApiTypes.UUID, OpenApiParameter.PATH) for n in names), *query])
 
 
 def _suggestions(rows):
@@ -134,14 +229,16 @@ class _StaffView(_Private):
 
 
 class CallAccessView(_StaffView):
+    @_described("crm_calls_access", CallAccessSerializer)
     def get(self, request, tenant_id, project_id):
         access = self.run(request, services.call_access, tenant_id=tenant_id, project_id=project_id)
         return Response({"available": access["available"], "canUse": access["can_use"]})
 
 
 class RoomCollectionView(_StaffView):
+    @_described("crm_calls_start", CallStartedSerializer, request=CallCreateSerializer, conflict=True)
     def post(self, request, tenant_id, project_id):
-        data = RoomCreateSerializer(data=request.data)
+        data = CallCreateSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         room = self.run(request, services.create_room, tenant_id=tenant_id, project_id=project_id,
                         title=data.validated_data["title"], contact_id=data.validated_data["contactId"],
@@ -150,10 +247,11 @@ class RoomCollectionView(_StaffView):
         return Response({"roomId": str(room.id), "slug": room.slug, "joinUrl": f"{meet}/j/{room.slug}",
                          "personal": room.contact_id is not None,
                          "personalExpiresAt": room.personal_expires_at.isoformat() if room.personal_expires_at else None,
-                         "recorded": room.recorded}, status=201)
+                         "recorded": room.recorded})
 
 
 class RoomEnterView(_StaffView):
+    @_described("crm_calls_enter", CallEnteredSerializer, room=True)
     def post(self, request, tenant_id, project_id, room_id):
         if request.data:
             raise ValidationError("No body expected.")
@@ -171,8 +269,12 @@ class RoomReleaseSeatView(_StaffView):
 
 
 class RoomCloseView(_StaffView):
+    @_described("crm_calls_end", CallEndedSerializer, room=True, busy=True)
     def post(self, request, tenant_id, project_id, room_id):
-        closed = self.run(request, services.close, tenant_id=tenant_id, project_id=project_id, room_id=room_id)
+        try:
+            closed = self.run(request, services.close, tenant_id=tenant_id, project_id=project_id, room_id=room_id)
+        except livekit.LiveKitUnavailable:
+            return Response({"detail": "The link is closed, but the call may still be running. Try again."}, status=503)
         return Response({"closed": closed})
 
 
@@ -195,7 +297,10 @@ class JoinView(_Private):
 
     @transaction.non_atomic_requests
     def dispatch(self, *args, **kwargs):
-        return super().dispatch(*args, **kwargs)
+        response = super().dispatch(*args, **kwargs)
+        # Django writes the address of every refused request into its log, and this one ends in a link that may still open a call.
+        response._has_been_logged = True
+        return response
 
     def post(self, request, slug):
         if request.query_params:
@@ -208,7 +313,7 @@ class JoinView(_Private):
         if not form.is_valid():
             raise PermissionDenied("Join unavailable.")
         values = form.validated_data
-        address = request.META.get("REMOTE_ADDR") or "unknown"
+        address = get_client_ip(request) or "unknown"  # the guest's own, not that of the page's server in between
         passed = values["challenge"] is not None and verify_challenge(values["challenge"], address)
         try:
             grant = services.join(slug=slug, address=address, claim=values["claim"], name=values["name"],
@@ -277,6 +382,9 @@ def _row(row: reads.CallRow) -> dict:
 
 
 class CallListView(_StaffView):
+    @_described("crm_calls_list", CallPageSerializer, query=(
+        OpenApiParameter("queue", OpenApiTypes.STR, OpenApiParameter.QUERY, required=False, enum=reads.QUEUES),
+        OpenApiParameter("after", OpenApiTypes.UUID, OpenApiParameter.QUERY, required=False)))
     def get(self, request, tenant_id, project_id):
         if set(request.query_params) - {"queue", "after"} or any(
                 len(request.query_params.getlist(k)) > 1 for k in request.query_params):
@@ -294,6 +402,7 @@ class CallListView(_StaffView):
 
 
 class CallDetailView(_StaffView):
+    @_described("crm_calls_detail", CallDetailSerializer, room=True)
     def get(self, request, tenant_id, project_id, room_id):
         data = self.run(request, reads.call_detail, tenant_id=tenant_id, project_id=project_id, room_id=room_id)
         room = data["room"]

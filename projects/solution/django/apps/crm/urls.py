@@ -256,6 +256,21 @@ if apps.is_installed("apps.crm.apps.assistant"):
     ]
 
 
+if apps.is_installed("apps.calls"):
+    from apps.calls import api as _calls_api
+
+    _calls = "tenants/<uuid:tenant_id>/projects/<uuid:project_id>/calls/"
+    # The staff's part that the Web page uses. The guest's join and the media server's events are no part of the Web client.
+    urlpatterns += [
+        path(_calls + "access/", _calls_api.CallAccessView.as_view(), name="crm-calls-page-access"),
+        path(_calls + "list/", _calls_api.CallListView.as_view(), name="crm-calls-page-list"),
+        path(_calls + "rooms/", _calls_api.RoomCollectionView.as_view(), name="crm-calls-page-start"),
+        path(_calls + "rooms/<uuid:room_id>/", _calls_api.CallDetailView.as_view(), name="crm-calls-page-detail"),
+        path(_calls + "rooms/<uuid:room_id>/enter/", _calls_api.RoomEnterView.as_view(), name="crm-calls-page-enter"),
+        path(_calls + "rooms/<uuid:room_id>/close/", _calls_api.RoomCloseView.as_view(), name="crm-calls-page-end"),
+    ]
+
+
 # A consumer app (consumers/<id>) may ship its own routes as `ext_urls`; the core mounts them under
 # one prefix per consumer and imports nothing of theirs by name. They need native Sales, which they read.
 if apps.is_installed("apps.crm.apps.sales") and apps.is_installed("apps.crm.apps.inquiry_contacts"):

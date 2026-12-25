@@ -100,6 +100,12 @@ if deploy.assistant:
     CRM_ASSISTANT_RUNNER = "apps.crm.apps.assistant.queue.QueueRunner"
     CRM_ASSISTANT_WORKER_KEY = read_secret("assistant_worker_key", 32).strip()
 
+if deploy.calls:
+    # The section opens when the plan names all three addresses and mounts the media server's key (apps/calls/conf.py checks each).
+    # No spool is named, so nothing is recorded.
+    _calls = {name: os.environ.get(f"CRM_CALLS_{name.upper()}", "") for name in ("livekit_url", "api_url", "meet_url")}
+    CRM_CALLS = {"enabled": all(_calls.values()), **_calls}
+
 # Files clients send: off until the deployment names its files origin and mounts the files
 # service secret; then the link and the redemption routes answer.
 CRM_FILES_ORIGIN = os.environ.get("CRM_FILES_ORIGIN") or None

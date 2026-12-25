@@ -55,7 +55,7 @@ export function RoomView({ room, actions, video, width }: Readonly<{
           ) : null}
         </div>
         {alone && room.connection === 'connected' ? (
-          <div className="absolute inset-x-0 bottom-6 grid justify-items-center gap-2 px-4 text-center">
+          <div className="absolute inset-x-0 bottom-14 grid justify-items-center gap-2 px-4 text-center">
             <p role="status" className="rounded-xl bg-black/60 px-4 py-2 text-sm">
               {room.host ? 'Waiting for the other person to join.' : 'You are here. The host will join shortly.'}
             </p>

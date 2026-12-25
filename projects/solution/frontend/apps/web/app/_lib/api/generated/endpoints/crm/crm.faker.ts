@@ -12,6 +12,10 @@ import { AssistantRunStateEnum } from "../../models/assistantRunStateEnum.zod";
 import { AssistantRunnerEnum } from "../../models/assistantRunnerEnum.zod";
 import { AutomaticEnum } from "../../models/automaticEnum.zod";
 import { BlockedEnum } from "../../models/blockedEnum.zod";
+import { CallEnteredStateEnum } from "../../models/callEnteredStateEnum.zod";
+import { CallQueueEnum } from "../../models/callQueueEnum.zod";
+import { CallRoomStateEnum } from "../../models/callRoomStateEnum.zod";
+import { CallSeatRoleEnum } from "../../models/callSeatRoleEnum.zod";
 import { ChannelKindEnum } from "../../models/channelKindEnum.zod";
 import { KindEnum } from "../../models/kindEnum.zod";
 import { LiveThreadStateEnum } from "../../models/liveThreadStateEnum.zod";
@@ -38,6 +42,12 @@ import type { AssistantRun } from "../../models/assistantRun.zod";
 import type { AssistantThread } from "../../models/assistantThread.zod";
 import type { AssistantThreadList } from "../../models/assistantThreadList.zod";
 import type { Board } from "../../models/board.zod";
+import type { CallAccess } from "../../models/callAccess.zod";
+import type { CallDetail } from "../../models/callDetail.zod";
+import type { CallEnded } from "../../models/callEnded.zod";
+import type { CallEntered } from "../../models/callEntered.zod";
+import type { CallPage } from "../../models/callPage.zod";
+import type { CallStarted } from "../../models/callStarted.zod";
 import type { ContactChannels } from "../../models/contactChannels.zod";
 import type { ContactRestrictions } from "../../models/contactRestrictions.zod";
 import type { DealDetail } from "../../models/dealDetail.zod";
@@ -275,6 +285,126 @@ export const getCrmAssistantThreadResponseMock = (
       ]),
     })),
   })),
+  ...overrideResponse,
+});
+
+export const getCrmCallsAccessResponseMock = (
+  overrideResponse: Partial<Extract<CallAccess, object>> = {},
+): CallAccess => ({
+  available: faker.datatype.boolean(),
+  canUse: faker.datatype.boolean(),
+  ...overrideResponse,
+});
+
+export const getCrmCallsListResponseMock = (
+  overrideResponse: Partial<Extract<CallPage, object>> = {},
+): CallPage => ({
+  queue: faker.helpers.arrayElement(CallQueueEnum.options),
+  calls: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    roomId: faker.string.uuid(),
+    title: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    state: faker.helpers.arrayElement(CallRoomStateEnum.options),
+    recorded: faker.datatype.boolean(),
+    personal: faker.datatype.boolean(),
+    createdAt: faker.date.past().toISOString().slice(0, 19) + "Z",
+    closedAt: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + "Z",
+      null,
+    ]),
+    seats: faker.number.int({ min: 0 }),
+    unlinkedGuests: faker.number.int({ min: 0 }),
+    people: Array.from(
+      { length: faker.number.int({ min: 1, max: 3 }) },
+      (_, i) => i + 1,
+    ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+  })),
+  nextCursor: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  ...overrideResponse,
+});
+
+export const getCrmCallsStartResponseMock = (
+  overrideResponse: Partial<Extract<CallStarted, object>> = {},
+): CallStarted => ({
+  roomId: faker.string.uuid(),
+  slug: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  joinUrl: faker.internet.url(),
+  personal: faker.datatype.boolean(),
+  personalExpiresAt: faker.helpers.arrayElement([
+    faker.date.past().toISOString().slice(0, 19) + "Z",
+    null,
+  ]),
+  recorded: faker.datatype.boolean(),
+  ...overrideResponse,
+});
+
+export const getCrmCallsDetailResponseMock = (
+  overrideResponse: Partial<Extract<CallDetail, object>> = {},
+): CallDetail => ({
+  roomId: faker.string.uuid(),
+  title: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  state: faker.helpers.arrayElement(CallRoomStateEnum.options),
+  recorded: faker.datatype.boolean(),
+  linkEnabled: faker.datatype.boolean(),
+  joinUrl: faker.helpers.arrayElement([faker.internet.url(), null]),
+  personal: faker.helpers.arrayElement([
+    {
+      contactId: faker.string.uuid(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      expiresAt: faker.date.past().toISOString().slice(0, 19) + "Z",
+    },
+    null,
+  ]),
+  createdAt: faker.date.past().toISOString().slice(0, 19) + "Z",
+  closedAt: faker.helpers.arrayElement([
+    faker.date.past().toISOString().slice(0, 19) + "Z",
+    null,
+  ]),
+  seats: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    seatId: faker.string.uuid(),
+    role: faker.helpers.arrayElement(CallSeatRoleEnum.options),
+    kind: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    email: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    phone: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    contactId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    suggestions: Array.from(
+      { length: faker.number.int({ min: 1, max: 10 }) },
+      (_, i) => i + 1,
+    ).map(() => ({
+      contactId: faker.string.uuid(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    })),
+    joinedAt: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + "Z",
+      null,
+    ]),
+  })),
+  ...overrideResponse,
+});
+
+export const getCrmCallsEndResponseMock = (
+  overrideResponse: Partial<Extract<CallEnded, object>> = {},
+): CallEnded => ({ closed: faker.datatype.boolean(), ...overrideResponse });
+
+export const getCrmCallsEnterResponseMock = (
+  overrideResponse: Partial<Extract<CallEntered, object>> = {},
+): CallEntered => ({
+  state: faker.helpers.arrayElement(CallEnteredStateEnum.options),
+  token: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  serverUrl: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  identity: faker.string.alpha({ length: { min: 10, max: 20 } }),
   ...overrideResponse,
 });
 

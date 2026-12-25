@@ -1,6 +1,5 @@
 // @reforms-crm/call-room: the call room for staff and guests. Presentation and pure models only; the
-// LiveKit binding that fills `RoomSnapshot` and runs `RoomActions` comes with the media stack , where a real
-// call can prove it.
+// LiveKit binding that fills `RoomSnapshot` and runs `RoomActions` is `@reforms-crm/call-room/live`.
 export { RoomView } from './room/room-view';
 export type { Connection, RoomActions, RoomPerson, RoomSnapshot } from './room/types';
 export { Stage } from './stage/stage';

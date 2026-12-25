@@ -16,7 +16,7 @@ DJANGO_FILES = ("api", "apps", "modules", "consumers", "tests", "manage.py", "py
 # The Web's source check walks the stories. The public Core has none, and the check allows that.
 STORIES = ("--mount=type=bind,source=checks/stories,"
            "target=/instance/core/projects/solution/frontend/apps/storybook/stories ")
-WEB_FILES = ("apps/web", "apps/storybook/package.json", "profiles", "packages")
+WEB_FILES = ("apps/web", "apps/meet/package.json", "apps/storybook/package.json", "profiles", "packages")
 WEB_INSTANCE = ("crm-instance.json", "frontend/package.json", "frontend/pnpm-lock.yaml",
                 "frontend/pnpm-workspace.yaml", "frontend/apps", "frontend/packages")
 

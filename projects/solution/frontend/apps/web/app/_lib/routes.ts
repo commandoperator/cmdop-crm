@@ -63,6 +63,7 @@ export const crmRoutePatterns = Object.freeze({
   settings: '/desk/[projectId]/settings',
   menu: '/desk/[projectId]/menu',
   today: '/desk/[projectId]/today',
+  calls: '/desk/[projectId]/calls',
   salesLeads: '/desk/[projectId]/sales/leads',
   salesPipeline: '/desk/[projectId]/sales/pipeline',
   salesDeal: '/desk/[projectId]/sales/deals/[dealId]',
@@ -116,6 +117,9 @@ export const crmPaths = Object.freeze({
   callsQueue: (projectId: string, queue: 'live' | 'follow-up' | 'all') => queue === 'live'
     ? `${routeRoots.desk}/${segment(projectId, 'project')}/calls`
     : `${routeRoots.desk}/${segment(projectId, 'project')}/calls?${new URLSearchParams({ queue })}`,
+  /** One call in the list of all calls. */
+  call: (projectId: string, callId: string) =>
+    `${routeRoots.desk}/${segment(projectId, 'project')}/calls?${new URLSearchParams({ queue: 'all', call: segment(callId, 'call') })}`,
   salesLeads: (projectId: string) => `${routeRoots.desk}/${segment(projectId, 'project')}/sales/leads`,
   salesPipeline: (projectId: string) => `${routeRoots.desk}/${segment(projectId, 'project')}/sales/pipeline`,
   salesDeal: (projectId: string, dealId: string) =>

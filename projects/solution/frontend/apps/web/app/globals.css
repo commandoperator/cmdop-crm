@@ -9,6 +9,7 @@
 @source "../node_modules/@djangocfg/layouts/src";
 @source "../../../packages/crm-ui/src";
 @source "../../../packages/conversations/src";
+@source "../../../packages/call-room/src";
 /* The assistant's answers. */
 @source "../../../packages/crm-ui/node_modules/@djangocfg/widget-*/src";
 @source "../../../packages/crm-ui/node_modules/streamdown/dist";

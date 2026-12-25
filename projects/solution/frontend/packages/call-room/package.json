@@ -2,15 +2,17 @@
   "name": "@reforms-crm/call-room",
   "version": "0.0.0",
   "private": true,
-  "description": "The call room (plan calls M5): pre-join, stage, control bar, waiting and end screens. Presentation and pure models; the LiveKit binding comes with the media stack (docker S5).",
+  "description": "The call room (plan calls M5): pre-join, stage, control bar, waiting and end screens, and the LiveKit binding that fills them (./live).",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./live": "./src/live/index.ts"
   },
   "scripts": {
     "test": "node --test test/*.test.ts"
   },
   "dependencies": {
-    "@djangocfg/ui-core": "2.1.784",
+    "@djangocfg/ui-core": "2.1.786",
+    "livekit-client": "2.26.3",
     "lucide-react": "1.86.0"
   },
   "peerDependencies": {

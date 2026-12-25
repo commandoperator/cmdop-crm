@@ -7,11 +7,11 @@ export const deliveryWords: Readonly<Record<Delivery, string>> = {
   sending: 'Sending…', sent: 'Sent', unconfirmed: 'Not confirmed yet', failed: 'Not sent',
 };
 
-/** A call's state as its card says it: unopened = the link was sent and nobody joined. */
-export type CallState = 'live' | 'working' | 'held' | 'ready' | 'failed' | 'unopened';
+/** A call's state as its card says it: unopened = the link was sent and nobody joined; ended = over, and nothing was recorded. */
+export type CallState = 'live' | 'working' | 'held' | 'ready' | 'failed' | 'unopened' | 'ended';
 
 export const callStateWords: Readonly<Record<CallState, string>> = {
-  live: 'Live', working: 'Summary on the way', held: 'Summary on hold', ready: 'Ready', failed: 'Not processed', unopened: 'Link not opened',
+  live: 'Live', working: 'Summary on the way', held: 'Summary on hold', ready: 'Ready', failed: 'Not processed', unopened: 'Link not opened', ended: 'Ended',
 };
 
 /** A call in the conversation: a centred row, not a bubble. The host words every text; the package reads no clock. */

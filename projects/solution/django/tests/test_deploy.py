@@ -35,6 +35,7 @@ print(json.dumps({"hosts": s["ALLOWED_HOSTS"], "edge": s["config"].edge.trust, "
                   "session": [s["SIMPLE_JWT"][k].total_seconds() / 3600 for k in ("ACCESS_TOKEN_LIFETIME", "REFRESH_TOKEN_LIFETIME")] + [s["SIMPLE_JWT"]["ROTATE_REFRESH_TOKENS"]] if "SIMPLE_JWT" in s else None,
                   "second factor": [getattr(getattr(s["config"], "two_factor", None), "enforcement", None), s.get("OTP_CODE_LENGTH"), s.get("OTP_DAILY_WRONG_TRIES")],
                   "cache": [s["CACHES"]["default"]["BACKEND"].rsplit(".", 1)[-1], [w.id for w in check_production_cache(None)]],
+                  "calls": s.get("CRM_CALLS"),
                   "db": [db["HOST"], db["NAME"], db["USER"]],
                   "apps": [a for a in s["INSTALLED_APPS"] if a.startswith(("apps.", "consumers."))]}))
 """
@@ -86,6 +87,19 @@ class SecondFactorTests(SimpleTestCase):
         self.assertEqual((found["second factor"], found["session"]), (["required", 6, 100], [0.5, 14 * 24, False]))
         found = probe("api.settings.production_web", other | {"second_factor": False})
         self.assertEqual((found["second factor"], found["session"]), (["optional", None, None], None))
+
+
+class CallsSwitchTests(SimpleTestCase):
+    def test_the_app_comes_with_the_switch_and_the_section_opens_with_its_addresses(self):
+        other = dict(host="crm.example.com", project_name="Example CRM", django_service="ex-django", db_host="ex-pg",
+                     db_name="ex_crm", db_users={"web": "ex_web", "mail": "ex_mail", "send": "ex_send"},
+                     redis_url="redis://ex-cache:6379/0", consumer_apps=())
+        self.assertNotIn("apps.calls.apps.CallsConfig", Deploy(**other).project_apps())
+        self.assertIn("apps.calls.apps.CallsConfig", Deploy(**other, calls=True).project_apps())
+        with self.assertRaises(ValueError):
+            Deploy(**other, calls="yes")
+        self.assertIsNone(probe("api.settings.production_web", other)["calls"])
+        self.assertFalse(probe("api.settings.production_web", other | {"calls": True})["calls"]["enabled"])
 
 
 class AssistantSwitchTests(SimpleTestCase):

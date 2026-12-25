@@ -39,6 +39,11 @@ MOVE_COLUMNS = CONVERT_COLUMNS | {("crm_sales_deal", c) for c in (
     ("crm_sales_lead", "match_binding_id"), ("crm_sales_dealparticipant", "contact_binding_id"), ("crm_sales_dealparticipant", "version")}
 MOVE_INSERTS = CONVERT_INSERTS | {"crm_sales_stagechange"}
 
+# `Deploy.calls`: staff open and close a room, people take seats in it (web-production/calls-role.sql). Never a DELETE.
+CALLS_COLUMNS = {("crm_calls_room", "state"), ("crm_calls_room", "closed_at"), ("crm_calls_seat", "joined_at"), ("crm_calls_seat", "claim_sha256"),
+                 ("crm_calls_room", "contact_id"), ("crm_calls_seat", "contact_id")}  # the last two: a merge of two people
+CALLS_INSERTS = {"crm_calls_room", "crm_calls_seat"}
+
 # `Deploy.intake_db_user`: it hands a lead to one function and asks another whether it would be stored. It reads and writes no table.
 INTAKE_DOORS = ("crm_intake_store", "crm_intake_ready", "crm_intake_erase")
 
@@ -86,6 +91,11 @@ def assistant_grants(web):
             f"GRANT INSERT ON {', '.join(ASSISTANT_INSERTS)} TO {web};\n"
             # Removes whole conversations by age, seven days at least. The role itself deletes nothing.
             f"GRANT EXECUTE ON FUNCTION crm_assistant_forget(integer) TO {web};")
+
+
+def calls_grants(web):
+    return "\n".join(f"GRANT INSERT, UPDATE ({', '.join(sorted(c for t, c in CALLS_COLUMNS if t == table))}) ON {table} TO {web};"
+                     for table in sorted(CALLS_INSERTS))
 
 
 def intake_grants(role):
@@ -247,6 +257,8 @@ def main():
             db.execute(mark_grants(web, deploy.lead_marks, deploy.lead_convert, deploy.deal_moves))
         if deploy.assistant:
             db.execute(assistant_grants(web))
+        if deploy.calls:
+            db.execute(calls_grants(web))
         if intake:
             db.execute(intake_grants(intake))
             # The first run makes the projects; a later one names the project that takes the leads. Until then the intake stores nothing.

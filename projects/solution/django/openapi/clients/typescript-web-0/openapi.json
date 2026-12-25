@@ -4,7 +4,7 @@
     "title": "CRM API",
     "version": "1.0.0",
     "description": "RESTful API with modern architecture",
-    "x-cfg-version": "2.4.257",
+    "x-cfg-version": "2.4.259",
     "x-cfg-contract": "2.3.415"
   },
   "paths": {
@@ -764,6 +764,472 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SalesError"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/apix/crm/tenants/{tenant_id}/projects/{project_id}/calls/access/": {
+      "get": {
+        "operationId": "crm_calls_access",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "crm"
+        ],
+        "security": [
+          {
+            "jwtAuthWithLastLogin": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallAccess"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallError"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallError"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/apix/crm/tenants/{tenant_id}/projects/{project_id}/calls/list/": {
+      "get": {
+        "operationId": "crm_calls_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "queue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "follow-up",
+                "live"
+              ]
+            }
+          },
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "crm"
+        ],
+        "security": [
+          {
+            "jwtAuthWithLastLogin": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallPage"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallError"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallError"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/apix/crm/tenants/{tenant_id}/projects/{project_id}/calls/rooms/": {
+      "post": {
+        "operationId": "crm_calls_start",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "crm"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CallCreate"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "jwtAuthWithLastLogin": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallStarted"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallError"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallError"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallError"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/apix/crm/tenants/{tenant_id}/projects/{project_id}/calls/rooms/{room_id}/": {
+      "get": {
+        "operationId": "crm_calls_detail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "room_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "crm"
+        ],
+        "security": [
+          {
+            "jwtAuthWithLastLogin": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallDetail"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallError"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallError"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/apix/crm/tenants/{tenant_id}/projects/{project_id}/calls/rooms/{room_id}/close/": {
+      "post": {
+        "operationId": "crm_calls_end",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "room_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "crm"
+        ],
+        "security": [
+          {
+            "jwtAuthWithLastLogin": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallEnded"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallError"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallError"
+                }
+              }
+            },
+            "description": ""
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallError"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/apix/crm/tenants/{tenant_id}/projects/{project_id}/calls/rooms/{room_id}/enter/": {
+      "post": {
+        "operationId": "crm_calls_enter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "room_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "crm"
+        ],
+        "security": [
+          {
+            "jwtAuthWithLastLogin": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallEntered"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallError"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallError"
                 }
               }
             },
@@ -6957,6 +7423,384 @@
           "truncated",
           "weight",
           "withBudget"
+        ]
+      },
+      "CallAccess": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "canUse": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "available",
+          "canUse"
+        ]
+      },
+      "CallCreate": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200
+          },
+          "contactId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "recorded": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "CallDetail": {
+        "type": "object",
+        "properties": {
+          "roomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CallRoomStateEnum"
+          },
+          "recorded": {
+            "type": "boolean"
+          },
+          "linkEnabled": {
+            "type": "boolean"
+          },
+          "joinUrl": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true
+          },
+          "personal": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CallPersonal"
+              }
+            ],
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CallSeat"
+            }
+          }
+        },
+        "required": [
+          "closedAt",
+          "createdAt",
+          "joinUrl",
+          "linkEnabled",
+          "personal",
+          "recorded",
+          "roomId",
+          "seats",
+          "state",
+          "title"
+        ]
+      },
+      "CallEnded": {
+        "type": "object",
+        "properties": {
+          "closed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "closed"
+        ]
+      },
+      "CallEntered": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/CallEnteredStateEnum"
+          },
+          "token": {
+            "type": "string"
+          },
+          "serverUrl": {
+            "type": "string"
+          },
+          "identity": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "identity",
+          "serverUrl",
+          "state",
+          "token"
+        ]
+      },
+      "CallEnteredStateEnum": {
+        "enum": [
+          "joined"
+        ],
+        "type": "string",
+        "description": "* `joined` - joined"
+      },
+      "CallError": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ]
+      },
+      "CallPage": {
+        "type": "object",
+        "properties": {
+          "queue": {
+            "$ref": "#/components/schemas/CallQueueEnum"
+          },
+          "calls": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CallRow"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "calls",
+          "nextCursor",
+          "queue"
+        ]
+      },
+      "CallPersonal": {
+        "type": "object",
+        "properties": {
+          "contactId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "contactId",
+          "expiresAt",
+          "name"
+        ]
+      },
+      "CallQueueEnum": {
+        "enum": [
+          "live",
+          "follow-up",
+          "all"
+        ],
+        "type": "string",
+        "description": "* `live` - live\n* `follow-up` - follow-up\n* `all` - all"
+      },
+      "CallRoomStateEnum": {
+        "enum": [
+          "open",
+          "closed"
+        ],
+        "type": "string",
+        "description": "* `open` - open\n* `closed` - closed"
+      },
+      "CallRow": {
+        "type": "object",
+        "properties": {
+          "roomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CallRoomStateEnum"
+          },
+          "recorded": {
+            "type": "boolean"
+          },
+          "personal": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "seats": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unlinkedGuests": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "closedAt",
+          "createdAt",
+          "people",
+          "personal",
+          "recorded",
+          "roomId",
+          "seats",
+          "state",
+          "title",
+          "unlinkedGuests"
+        ]
+      },
+      "CallSeat": {
+        "type": "object",
+        "properties": {
+          "seatId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role": {
+            "$ref": "#/components/schemas/CallSeatRoleEnum"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "contactId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CallSuggestion"
+            }
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "contactId",
+          "email",
+          "joinedAt",
+          "kind",
+          "name",
+          "phone",
+          "role",
+          "seatId",
+          "suggestions"
+        ]
+      },
+      "CallSeatRoleEnum": {
+        "enum": [
+          "host",
+          "guest"
+        ],
+        "type": "string",
+        "description": "* `host` - host\n* `guest` - guest"
+      },
+      "CallStarted": {
+        "type": "object",
+        "properties": {
+          "roomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "joinUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "personal": {
+            "type": "boolean"
+          },
+          "personalExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "recorded": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "joinUrl",
+          "personal",
+          "personalExpiresAt",
+          "recorded",
+          "roomId",
+          "slug"
+        ]
+      },
+      "CallSuggestion": {
+        "type": "object",
+        "properties": {
+          "contactId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "name"
         ]
       },
       "Channel": {

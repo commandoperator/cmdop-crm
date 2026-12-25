@@ -15,11 +15,13 @@ function json(body, status, extra = {}) {
 }
 
 const MAX_TEXT_CHARS = 4000;
-// A field is "name" (a canonical lowercase UUID), "name:count" (a whole number from 0), "name:flag" (true or false), "name:person" (such a UUID or null), "name:day" (YYYY-MM-DD or null) or "name:text" (a string of at
+// A field is "name" (a canonical lowercase UUID), "name:count" (a whole number from 0), "name:flag" (true or false), "name:no" (false only), "name:person" (such a UUID or null), "name:day" (YYYY-MM-DD or null) or "name:text" (a string of at
 // most MAX_TEXT_CHARS characters; Django checks its content).
 const kinds = {
   uuid: value => typeof value === "string" && canonical.test(value),
   person: value => value === null || (typeof value === "string" && canonical.test(value)),
+  // Said once, by the page itself: this deployment records nothing.
+  no: value => value === false,
   day: value => value === null || (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)),
   flag: value => typeof value === "boolean",
   count: value => Number.isSafeInteger(value) && value >= 0,
@@ -31,9 +33,25 @@ const fieldSpec = field => {
   return { name, check: kinds[kind] };
 };
 
+/** No body, or a stream that ends without a byte (Next hands a stream over even then). Stops at the first byte. */
+async function isEmpty(body) {
+  if (body === null) return true;
+  const reader = body.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return true;
+    if (value.length > 0) {
+      await reader.cancel();
+      return false;
+    }
+  }
+}
+
 // Exactly the named fields, each of its kind, in at most `maxBytes` of JSON (1024 by default: UUIDs only). A repeated
 // key is refused before parsing would silently keep the last one.
 async function exactBody(request, fields, maxBytes = 1024) {
+  // A command without a field may come without a body, as the generated client sends it.
+  if (fields.length === 0 && !request.headers.has("Content-Type") && await isEmpty(request.body)) return { body: {} };
   const type = (request.headers.get("Content-Type") ?? "").toLowerCase().replace(/\s+/g, "");
   if (type !== "application/json" && type !== "application/json;charset=utf-8") return { status: 415 };
   const length = Number(request.headers.get("Content-Length") ?? "0");

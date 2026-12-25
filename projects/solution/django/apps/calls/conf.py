@@ -60,7 +60,7 @@ class CallsSettings:
     api_secret: str | None
     turnstile_secret: str | None
     openrouter_key_present: bool
-    token_ttl_minutes: int
+    token_ttl_minutes: int        # good for joining only: the media server renews it for whoever is connected
     personal_link_days: int
     guest_cap: int
     lookup_limit: int
@@ -103,7 +103,7 @@ def current() -> CallsSettings:
         api_secret=_secret(directory, "calls_livekit_secret", 32),
         turnstile_secret=_secret(directory, "calls_turnstile_secret", 16),
         openrouter_key_present=_secret(directory, "openrouter_api_key", 16) is not None,
-        token_ttl_minutes=_int(raw, "token_ttl_minutes", 60, 5, 24 * 60),
+        token_ttl_minutes=_int(raw, "token_ttl_minutes", 10, 5, 24 * 60),
         personal_link_days=_int(raw, "personal_link_days", 7, 1, 30),
         guest_cap=_int(raw, "guest_cap", 8, 1, 50),
         lookup_limit=_int(raw, "lookup_limit", 20, 1, 1000),
