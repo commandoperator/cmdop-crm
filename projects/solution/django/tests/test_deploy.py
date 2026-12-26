@@ -37,7 +37,7 @@ print(json.dumps({"hosts": s["ALLOWED_HOSTS"], "edge": s["config"].edge.trust, "
                   "cache": [s["CACHES"]["default"]["BACKEND"].rsplit(".", 1)[-1], [w.id for w in check_production_cache(None)]],
                   "calls": s.get("CRM_CALLS"),
                   "db": [db["HOST"], db["NAME"], db["USER"]],
-                  "apps": [a for a in s["INSTALLED_APPS"] if a.startswith(("apps.", "consumers."))]}))
+                  "apps": [a for a in s["INSTALLED_APPS"] if a.startswith(("cmdop_crm.", "consumers."))]}))
 """
 
 
@@ -71,7 +71,7 @@ class DeployFactsTests(SimpleTestCase):
         for change in ({"host": "https://crm.example.com"}, {"host": "CRM.example.com"},
                        {"db_users": {"web": "ex_web", "mail": "ex_web", "send": "ex_send"}},
                        {"db_users": {"web": "ex_web", "mail": "ex_mail"}},
-                       {"consumer_apps": ("apps.crm.CRMConfig",)}, {"consumer_apps": ["ex_crm.apps.ConsumerConfig"]},
+                       {"consumer_apps": ("cmdop_crm.crm.CRMConfig",)}, {"consumer_apps": ["ex_crm.apps.ConsumerConfig"]},
                        {"redis_url": "http://ex-cache"}, {"project_name": " "}, {"sales": 1}, {"sales": "yes"},
                        {"lead_marks": True}, {"sales": True, "lead_marks": 1}, {"sales": True, "lead_convert": True}, {"sales": True, "lead_marks": True, "deal_moves": True}, {"second_factor": "no"}):
             with self.assertRaises(ValueError, msg=change):
@@ -94,8 +94,8 @@ class CallsSwitchTests(SimpleTestCase):
         other = dict(host="crm.example.com", project_name="Example CRM", django_service="ex-django", db_host="ex-pg",
                      db_name="ex_crm", db_users={"web": "ex_web", "mail": "ex_mail", "send": "ex_send"},
                      redis_url="redis://ex-cache:6379/0", consumer_apps=())
-        self.assertNotIn("apps.calls.apps.CallsConfig", Deploy(**other).project_apps())
-        self.assertIn("apps.calls.apps.CallsConfig", Deploy(**other, calls=True).project_apps())
+        self.assertNotIn("cmdop_crm.calls.apps.CallsConfig", Deploy(**other).project_apps())
+        self.assertIn("cmdop_crm.calls.apps.CallsConfig", Deploy(**other, calls=True).project_apps())
         with self.assertRaises(ValueError):
             Deploy(**other, calls="yes")
         self.assertIsNone(probe("api.settings.production_web", other)["calls"])
@@ -109,7 +109,7 @@ class AssistantSwitchTests(SimpleTestCase):
                      redis_url="redis://ex-cache:6379/0", consumer_apps=(), sales=True)
         self.assertFalse(Deploy(**other).assistant)
         self.assertNotIn("assistant", " ".join(Deploy(**other).project_apps()))
-        self.assertIn("apps.crm.apps.assistant.apps.AssistantConfig", Deploy(**other, assistant=True).project_apps())
+        self.assertIn("cmdop_crm.crm.apps.assistant.apps.AssistantConfig", Deploy(**other, assistant=True).project_apps())
         for wrong in ({"assistant": "yes"}, {"assistant": True, "sales": False}):
             with self.subTest(wrong=wrong), self.assertRaises(ValueError):
                 Deploy(**other | wrong)
@@ -145,7 +145,7 @@ class InvitationTests(SimpleTestCase):
         from hashlib import sha256
         from unittest.mock import patch
 
-        from apps.access.registration import invited_hashes, is_invited
+        from cmdop_crm.access.registration import invited_hashes, is_invited
 
         named = sha256(b"avery@example.invalid").hexdigest()
         with patch.dict(os.environ, {"CRM_INVITED_SHA256": f"{'0' * 64},{named}"}):

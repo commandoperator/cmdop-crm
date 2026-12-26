@@ -19,18 +19,18 @@ from importlib import import_module
 from importlib.util import find_spec
 
 CORE_APPS = (
-    "apps.access.apps.AccessConfig",
-    "apps.crm.CRMConfig",
-    "apps.crm.apps.contacts.apps.ContactsConfig",
-    "apps.communications.apps.CommunicationsConfig",
-    "apps.crm.apps.inquiry_contacts.apps.InquiryContactsConfig",
+    "cmdop_crm.access.apps.AccessConfig",
+    "cmdop_crm.crm.CRMConfig",
+    "cmdop_crm.crm.apps.contacts.apps.ContactsConfig",
+    "cmdop_crm.communications.apps.CommunicationsConfig",
+    "cmdop_crm.crm.apps.inquiry_contacts.apps.InquiryContactsConfig",
 )
 # Leads, pipelines and deals. A deployment turns them on with `sales`; production serves them read only.
-SALES_APP = "apps.crm.apps.sales.apps.SalesConfig"
-# The assistant (apps.crm.apps.assistant.queue). A deployment turns it on with `assistant`; its engine runs in another container.
-ASSISTANT_APP = "apps.crm.apps.assistant.apps.AssistantConfig"
-# Video calls (apps.calls). A deployment turns the section on with `calls`; without a media server it stays closed.
-CALLS_APP = "apps.calls.apps.CallsConfig"
+SALES_APP = "cmdop_crm.crm.apps.sales.apps.SalesConfig"
+# The assistant (cmdop_crm.crm.apps.assistant.queue). A deployment turns it on with `assistant`; its engine runs in another container.
+ASSISTANT_APP = "cmdop_crm.crm.apps.assistant.apps.AssistantConfig"
+# Video calls (cmdop_crm.calls). A deployment turns the section on with `calls`; without a media server it stays closed.
+CALLS_APP = "cmdop_crm.calls.apps.CallsConfig"
 ROLES = ("web", "mail", "send")
 _HOST = re.compile(r"^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
 _SERVICE = re.compile(r"^[a-z][a-z0-9_-]{1,62}$")
@@ -81,7 +81,7 @@ class Deploy:
         if not self.redis_url.startswith("redis://"):
             raise ValueError("Deploy.redis_url is a redis:// URL")
         if type(self.consumer_apps) is not tuple or any(
-                type(a) is not str or not a or a in CORE_APPS or a.startswith(("apps.", "api.")) for a in self.consumer_apps):
+                type(a) is not str or not a or a in CORE_APPS or a.startswith(("cmdop_crm.", "api.")) for a in self.consumer_apps):
             raise ValueError("Deploy.consumer_apps names the deployment's own apps, outside the core packages")
         if type(self.sales) is not bool:
             raise ValueError("Deploy.sales is true or false")

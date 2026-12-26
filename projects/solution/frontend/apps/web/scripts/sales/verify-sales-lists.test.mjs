@@ -15,7 +15,7 @@ const prefix=`/api/apix/crm/tenants/${tenant}/projects/${project}/sales/`;
 
 test('source only: exact native OpenAPI inventory and product GET subset',()=>{
  const {candidates,specSha256,state}=auditSalesListFiles();
- assert.equal(specSha256,'370cb8a1961e4582c2140d5a06c5e1d9f3243ed33e50ddec5231f65f94f549f7');
+ assert.equal(specSha256,'1e73147074950fa859135dbfb0736ae64bc875f18d45f0b4e13606124e070e2b');
  assert.equal(state,'SOURCE_ONLY');
  assert.deepEqual(candidates.map(x=>x.operationId),['crm_sales_leads','crm_sales_board']);
  assert.equal(candidates[1].query.pipeline,undefined);

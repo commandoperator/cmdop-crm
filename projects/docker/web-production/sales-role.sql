@@ -17,7 +17,7 @@ GRANT UPDATE (active) ON crm_sales_dealparticipant TO crm_web_runtime;
 GRANT UPDATE (stage_id, stage_evidence, closed_at, follow_up_step, next_follow_up_on, next_follow_up_reason) ON crm_sales_deal TO crm_web_runtime;
 GRANT INSERT ON crm_sales_stagechange TO crm_web_runtime;
 
--- A merge of two people moves their deals and leads to the one who stays (apps/crm/merge.py).
+-- A merge of two people moves their deals and leads to the one who stays (cmdop_crm/crm/merge.py).
 GRANT UPDATE (match_binding_id) ON crm_sales_lead TO crm_web_runtime;
 GRANT UPDATE (contact_binding_id, version) ON crm_sales_dealparticipant TO crm_web_runtime;
 

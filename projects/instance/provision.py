@@ -33,7 +33,7 @@ CONVERT_COLUMNS = MARK_COLUMNS | {("crm_sales_lead", "contact_binding_id"), ("cr
                                   ("crm_sales_deal", "version"), ("crm_sales_dealparticipant", "active")}
 CONVERT_INSERTS = MARK_INSERTS | {"crm_sales_deal", "crm_sales_dealparticipant"}
 # `Deploy.deal_moves`, on top of both: exactly what move_stage, undo_stage_change and set_next_follow_up write, and what a merge of two
-# people moves with them (apps/crm/merge.py). With fewer switches the page offers no merge: it asks for these columns first.
+# people moves with them (cmdop_crm/crm/merge.py). With fewer switches the page offers no merge: it asks for these columns first.
 MOVE_COLUMNS = CONVERT_COLUMNS | {("crm_sales_deal", c) for c in (
     "stage_id", "stage_evidence", "closed_at", "follow_up_step", "next_follow_up_on", "next_follow_up_reason")} | {
     ("crm_sales_lead", "match_binding_id"), ("crm_sales_dealparticipant", "contact_binding_id"), ("crm_sales_dealparticipant", "version")}
@@ -161,7 +161,7 @@ def owner_workspaces(project_name, manifest):
     """Named owners get their workspace after their first sign-in. The plan carries only SHA-256 of the addresses."""
     from django.contrib.auth import get_user_model
 
-    from apps.access.services import provision_owner_workspace, provision_planned_organizations
+    from cmdop_crm.access.services import provision_owner_workspace, provision_planned_organizations
     owners = {h for h in os.environ.get("CRM_WORKSPACE_OWNER_SHA256", "").split(",") if h}
     if any(not re.fullmatch(r"[0-9a-f]{64}", h) for h in owners):
         raise ValueError("CRM_WORKSPACE_OWNER_SHA256 lists SHA-256 values")

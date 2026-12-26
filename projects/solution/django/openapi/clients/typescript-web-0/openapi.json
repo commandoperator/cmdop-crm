@@ -4,7 +4,7 @@
     "title": "CRM API",
     "version": "1.0.0",
     "description": "RESTful API with modern architecture",
-    "x-cfg-version": "2.4.260",
+    "x-cfg-version": "2.4.263",
     "x-cfg-contract": "2.3.415"
   },
   "paths": {

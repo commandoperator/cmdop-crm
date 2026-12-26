@@ -49,13 +49,13 @@ config = DjangoConfig(
 set_current_config(config)
 locals().update(config.get_all_settings())
 
-from apps.communications.review_host_config import review_host_from_file  # noqa: E402
+from cmdop_crm.communications.review_host_config import review_host_from_file  # noqa: E402
 
 _review_host = review_host_from_file(Path("/run/secrets/crm_review_host"), key_file=Path("/run/secrets/nylas_api_key"))
 if _review_host is not None:
     CRM_MAIL_REVIEW_HOST = _review_host
 
-from apps.communications.effect_admission_config import effect_admission_from_file  # noqa: E402
+from cmdop_crm.communications.effect_admission_config import effect_admission_from_file  # noqa: E402
 
 _effects = effect_admission_from_file(Path("/run/secrets/crm_effect_admission"), role="send",
                                       sha256=os.environ.get("CRM_EFFECT_ADMISSION_SHA256", ""), target=DATABASES["default"])  # noqa: F821

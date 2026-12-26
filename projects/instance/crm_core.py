@@ -66,7 +66,7 @@ def manifest(root: Path) -> dict:
     if not (NAME.match(str(data.get("name", ""))) and NAME.match(str(data.get("django_package", "")))
             and SCOPE.match(str(data.get("npm_scope", "")))):
         raise Refused(f"{MANIFEST}: name, django_package (snake_case) and npm_scope (@scope) are required")
-    if data["npm_scope"] == "@reforms-crm" or data["django_package"] in {"apps", "api", "consumers", "modules", "tests"}:
+    if data["npm_scope"] == "@reforms-crm" or data["django_package"] in {"cmdop_crm", "api", "consumers", "tests"}:
         raise Refused(f"{MANIFEST}: the instance's names must not reuse the core's ({data['npm_scope']}, "
                       f"{data['django_package']})")
     replaces = data.setdefault("replaces", [])

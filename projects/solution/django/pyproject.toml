@@ -1,7 +1,7 @@
 [project]
-name = "reforms-crm-django"
-version = "0.1.0"
-description = "The CRM's Django"
+name = "cmdop-crm"
+version = "0.54.0"
+description = "A CRM for django-cfg: people, mail, sales, calls and an assistant"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
 dependencies = [
@@ -17,6 +17,14 @@ dependencies = [
     "tablib>=3.10.0",  # prevent HTML dataset-title XSS; LaTeX export remains held.
     "uvicorn[standard]>=0.53,<1.0",
 ]
+
+# Another project installs the package `cmdop_crm` from a release tag. This repository runs it from its folder (package = false).
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["cmdop_crm"]
 
 [tool.uv]
 package = false

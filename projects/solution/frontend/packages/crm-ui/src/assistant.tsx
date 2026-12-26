@@ -6,7 +6,7 @@ import { AssistantAnswer } from './assistant-answer';
 import './assistant.css';
 
 // The CRM assistant panel on the engine-neutral events
-// (`apps/crm/apps/assistant/events.schema.json`). The host owns the thread, the stream and every command;
+// (`cmdop_crm/crm/apps/assistant/events.schema.json`). The host owns the thread, the stream and every command;
 // the panel only shows events and calls back. It never sends, applies or reads anything by itself.
 
 export type AssistantProposalKind = 'reply_draft' | 'follow_up_date' | 'stage_move' | 'note';

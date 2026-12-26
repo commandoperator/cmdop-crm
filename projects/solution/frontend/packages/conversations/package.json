@@ -9,7 +9,7 @@
     "**/*.css"
   ],
   "dependencies": {
-    "@djangocfg/ui-core": "2.1.788",
+    "@djangocfg/ui-core": "2.1.789",
     "@djangocfg/widget-editor": "0.1.134",
     "lucide-react": "1.86.0"
   },

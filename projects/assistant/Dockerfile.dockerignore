@@ -2,6 +2,6 @@
 !assistant/worker.py
 !assistant/gate.py
 !assistant/request_rules.py
-!solution/django/apps/crm/apps/assistant/adapters.py
-!solution/django/apps/crm/apps/assistant/events.py
-!solution/django/apps/crm/apps/assistant/tools.py
+!solution/django/cmdop_crm/crm/apps/assistant/adapters.py
+!solution/django/cmdop_crm/crm/apps/assistant/events.py
+!solution/django/cmdop_crm/crm/apps/assistant/tools.py

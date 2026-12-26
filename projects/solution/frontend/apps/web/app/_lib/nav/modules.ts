@@ -45,7 +45,7 @@ export const coreModule: NavModule = {
   ],
 };
 
-/** Sales: an optional module (Django `apps.crm.apps.sales`, web `CRM_WEB_SALES_HOST`), shown with the `sales` grant. */
+/** Sales: an optional module (Django `cmdop_crm.crm.apps.sales`, web `CRM_WEB_SALES_HOST`), shown with the `sales` grant. */
 export const salesModule: NavModule = {
   id: 'sales',
   // A deal is no sidebar place, but People and the deal page name them.
@@ -86,7 +86,7 @@ export const listsModule: NavModule = {
 const callQueues = [['live', 'Live'], ['follow-up', 'Needs follow-up'], ['all', 'All calls']] as const;
 
 /**
- * Calls: an optional module (Django `apps.calls`, web `CRM_WEB_CALLS_HOST`), shown with the `calls` grant.
+ * Calls: an optional module (Django `cmdop_crm.calls`, web `CRM_WEB_CALLS_HOST`), shown with the `calls` grant.
  * A deployment without calls never installs it, so its sidebar has no trace of calls. The closed entry counts what
  * waits for the person: live calls and calls with a guest not yet in People.
  */

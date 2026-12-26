@@ -2,7 +2,7 @@
 
 It holds one key of the CRM and nothing else: no database, no person's session, no provider key. It reaches one address, the gate
 (gate.py), which passes three paths of the CRM and the engine maker's API. Standard library only; `engine/` is Core's own adapter,
-copied from apps/crm/apps/assistant when the image is built.
+copied from cmdop_crm/crm/apps/assistant when the image is built.
 
 Environment: ASSISTANT_GATE (http://assistant-gate:8080), ASSISTANT_COMMAND (JSON list, the engine's program), ASSISTANT_THREADS,
 ASSISTANT_MODELS (the first one answers).

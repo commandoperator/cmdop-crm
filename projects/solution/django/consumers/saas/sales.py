@@ -19,5 +19,5 @@ PIPELINES = [
 
 
 def seed_saas_sales(*, tenant_id, project_id):
-    from apps.crm.apps.sales.services import configure_pipelines
+    from cmdop_crm.crm.apps.sales.services import configure_pipelines
     return configure_pipelines(tenant_id=tenant_id, project_id=project_id, pipelines=PIPELINES)

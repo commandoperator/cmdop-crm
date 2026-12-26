@@ -25,7 +25,7 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 HOME=/tmp
 WORKDIR /worker
 COPY assistant/worker.py assistant/gate.py assistant/request_rules.py ./
 # Core's own adapter: the same rules on both sides of the queue.
-COPY solution/django/apps/crm/apps/assistant/adapters.py solution/django/apps/crm/apps/assistant/events.py solution/django/apps/crm/apps/assistant/tools.py engine/
+COPY solution/django/cmdop_crm/crm/apps/assistant/adapters.py solution/django/cmdop_crm/crm/apps/assistant/events.py solution/django/cmdop_crm/crm/apps/assistant/tools.py engine/
 COPY --from=engine /claude /opt/engine/claude
 RUN touch engine/__init__.py && chmod -R a+rX /worker && python -c "import worker, gate"
 USER 1000:1000

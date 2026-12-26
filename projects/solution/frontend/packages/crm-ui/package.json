@@ -11,9 +11,9 @@
     "**/*.css"
   ],
   "dependencies": {
-    "@djangocfg/api": "2.1.788",
-    "@djangocfg/i18n": "2.1.788",
-    "@djangocfg/ui-core": "2.1.788",
+    "@djangocfg/api": "2.1.789",
+    "@djangocfg/i18n": "2.1.789",
+    "@djangocfg/ui-core": "2.1.789",
     "@djangocfg/widget-chat": "0.1.101",
     "@djangocfg/widget-kit": "0.1.32",
     "@djangocfg/widget-media": "0.1.59",

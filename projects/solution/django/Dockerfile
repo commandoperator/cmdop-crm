@@ -16,8 +16,7 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY --chown=1000:1000 api api
-COPY --chown=1000:1000 modules modules
-COPY --chown=1000:1000 apps apps
+COPY --chown=1000:1000 cmdop_crm cmdop_crm
 COPY --chown=1000:1000 consumers consumers
 COPY --chown=1000:1000 tests tests
 COPY --chown=1000:1000 manage.py manage.py

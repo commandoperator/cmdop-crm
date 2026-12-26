@@ -12,7 +12,7 @@ GENERATED = {"node_modules", "secrets", "__pycache__", "storybook-static", "medi
 PRIVATE = {".key", ".pem", ".secrets", ".p12", ".pfx", ".pyc", ".tsbuildinfo"}
 DJANGO = "projects/solution/django"
 WEB = "projects/solution/frontend"
-DJANGO_FILES = ("api", "apps", "modules", "consumers", "tests", "manage.py", "pyproject.toml", "uv.lock")
+DJANGO_FILES = ("api", "cmdop_crm", "consumers", "tests", "manage.py", "pyproject.toml", "uv.lock")
 # The Web's source check walks the stories. The public Core has none, and the check allows that.
 STORIES = ("--mount=type=bind,source=checks/stories,"
            "target=/instance/core/projects/solution/frontend/apps/storybook/stories ")

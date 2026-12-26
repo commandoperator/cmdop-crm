@@ -1,7 +1,4 @@
-"""The lead intake process serves these three paths and nothing else."""
-from django.urls import path
+"""The lead intake process serves its three paths and nothing else."""
+from cmdop_crm import routes
 
-from apps.crm.apps.sales import intake_http
-
-urlpatterns = [path("intake/v1/lead", intake_http.lead), path("intake/v1/erase", intake_http.erase),
-               path("intake/v1/health", intake_http.health)]
+urlpatterns = routes.intake()

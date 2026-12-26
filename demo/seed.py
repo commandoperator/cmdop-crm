@@ -12,12 +12,12 @@ django.setup()
 from django.contrib.auth import get_user_model  # noqa: E402
 from django.utils import timezone  # noqa: E402
 
-from apps.access.models import Project  # noqa: E402
-from apps.access.sales import set_sales_access  # noqa: E402
-from apps.access.services import provision_organization  # noqa: E402
-from apps.crm.apps.sales.bulk_import import run  # noqa: E402
-from apps.crm.apps.sales.intake_actor import provision_intake_actor  # noqa: E402
-from apps.crm.apps.sales.services import configure_lead_sources  # noqa: E402
+from cmdop_crm.access.models import Project  # noqa: E402
+from cmdop_crm.access.sales import set_sales_access  # noqa: E402
+from cmdop_crm.access.services import provision_organization  # noqa: E402
+from cmdop_crm.crm.apps.sales.bulk_import import run  # noqa: E402
+from cmdop_crm.crm.apps.sales.intake_actor import provision_intake_actor  # noqa: E402
+from cmdop_crm.crm.apps.sales.services import configure_lead_sources  # noqa: E402
 
 EMAIL = "owner@example.com"
 PEOPLE = (

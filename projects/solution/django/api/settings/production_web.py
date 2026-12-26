@@ -8,7 +8,7 @@ from django_cfg import (
 )
 
 from api.settings.deploy import current
-from apps.access.registration import invited_hashes
+from cmdop_crm.access.registration import invited_hashes
 
 if os.environ.get("CRM_STAGE") != "production":
     raise RuntimeError("Production Web requires CRM_STAGE=production")
@@ -67,7 +67,7 @@ config = Config(
     # `logout_all --email` ends everything of one person at once. Without the second factor SimpleJWT's 5 minutes and one day stay.
     jwt=JWTConfig(access_token_lifetime_minutes=30, refresh_token_lifetime_days=14, rotate_refresh_tokens=False) if deploy.second_factor else None,
     # A CRM is for its staff: strangers get the same answer to a code request, no email and no account.
-    registration=RegistrationConfig(mode="closed", is_invited="apps.access.registration.is_invited"),
+    registration=RegistrationConfig(mode="closed", is_invited="cmdop_crm.access.registration.is_invited"),
     # The production Web serves no Django admin: the Web gateway exposes only reviewed operations,
     # and the backend network must not offer an admin either (django_cfg.W011/W013).
     admin_access=AdminAccessConfig(enabled=False),
@@ -97,11 +97,11 @@ if _nylas_key.exists():
 
 if deploy.assistant:
     # The worker in its own container proves itself with this key and holds nothing else of the CRM.
-    CRM_ASSISTANT_RUNNER = "apps.crm.apps.assistant.queue.QueueRunner"
+    CRM_ASSISTANT_RUNNER = "cmdop_crm.crm.apps.assistant.queue.QueueRunner"
     CRM_ASSISTANT_WORKER_KEY = read_secret("assistant_worker_key", 32).strip()
 
 if deploy.calls:
-    # The section opens when the plan names all three addresses and mounts the media server's key (apps/calls/conf.py checks each).
+    # The section opens when the plan names all three addresses and mounts the media server's key (cmdop_crm/calls/conf.py checks each).
     # No spool is named, so nothing is recorded.
     _calls = {name: os.environ.get(f"CRM_CALLS_{name.upper()}", "") for name in ("livekit_url", "api_url", "meet_url")}
     CRM_CALLS = {"enabled": all(_calls.values()), **_calls}
@@ -117,14 +117,14 @@ if CRM_FILES_ORIGIN and _files_secret.exists():
     CRM_FILES_SERVICE_SECRET = SecretStr(read_secret("crm_files_secret", 32).strip())
 
 # Review, confirmation and receipt routes exist only with the protected host file; without it they 404.
-from apps.communications.review_host_config import review_host_from_file  # noqa: E402
+from cmdop_crm.communications.review_host_config import review_host_from_file  # noqa: E402
 
 _review_host = review_host_from_file(Path("/run/secrets/crm_review_host"), key_file=_nylas_key)
 if _review_host is not None:
     CRM_MAIL_REVIEW_HOST = _review_host
 
 # Confirming a reply also needs the stage owner's admission: a pin named by the signed plan. Without it every confirmation is closed.
-from apps.communications.effect_admission_config import effect_admission_from_file  # noqa: E402
+from cmdop_crm.communications.effect_admission_config import effect_admission_from_file  # noqa: E402
 
 _effects = effect_admission_from_file(Path("/run/secrets/crm_effect_admission"), role="web",
                                       sha256=os.environ.get("CRM_EFFECT_ADMISSION_SHA256", ""), target=DATABASES["default"])  # noqa: F821

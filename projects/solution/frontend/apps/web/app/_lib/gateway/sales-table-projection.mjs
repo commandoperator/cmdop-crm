@@ -4,7 +4,7 @@
  *. Admission (the operation, its schema, digest and mount)
  * belongs to the reviewer; the author pins nothing.
  *
- * Django (`apps/crm/apps/sales/api.py`, `DealTableView`) stays the only JWT, project, Sales grant and scope authority.
+ * Django (`cmdop_crm/crm/apps/sales/api.py`, `DealTableView`) stays the only JWT, project, Sales grant and scope authority.
  * This module bounds what may reach the browser: an exact query (each parameter once, in its reviewed shape), JSON, a
  * byte cap and a deadline, the listed fields rebuilt one by one (nothing unlisted is copied), a page no longer than it
  * asked for and a cursor that names its own last row, and generic refusals. A surprising shape is unavailable.

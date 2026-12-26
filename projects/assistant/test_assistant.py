@@ -12,7 +12,7 @@ import time
 import unittest
 
 HERE = Path(__file__).resolve().parent
-ENGINE = HERE.parent / "solution/django/apps/crm/apps/assistant"
+ENGINE = HERE.parent / "solution/django/cmdop_crm/crm/apps/assistant"
 stage = tempfile.TemporaryDirectory()
 package = Path(stage.name) / "engine"
 package.mkdir()

@@ -52,7 +52,7 @@ SECURE_SSL_REDIRECT = False
 from uuid import UUID  # noqa: E402
 
 CRM_INTAKE_TENANT_ID, CRM_INTAKE_PROJECT_ID = (UUID(os.environ[k]) for k in ("CRM_INTAKE_TENANT_ID", "CRM_INTAKE_PROJECT_ID"))
-from apps.crm.apps.sales.intake_keys import read_keys  # noqa: E402
+from cmdop_crm.crm.apps.sales.intake_keys import read_keys  # noqa: E402
 
 CRM_INTAKE_KEYS = read_keys("/run/secrets/lead_intake_keys")
 CRM_INTAKE_DOOR = True

@@ -1,7 +1,7 @@
 /** One guest's join, carried to Django and back. Nothing of the request goes on except the few fields named here. */
 import type { MeetSettings } from './settings';
 
-/** The alphabet and the length Django makes links of (apps/calls/models.py). */
+/** The alphabet and the length Django makes links of (cmdop_crm/calls/models.py). */
 export const SLUG = /^[a-km-np-z2-9]{12}$/;
 const CLAIM = /^[A-Za-z0-9_-]{43}$/;
 const ADDRESSES = /^[0-9a-f:., ]{1,512}$/i;

@@ -13,8 +13,8 @@ def inspect_profile():
 
     from django.apps import apps
     from django.db.migrations.loader import MigrationLoader
-    from apps.crm import CRMConfig
-    from apps.crm.apps.contacts.models import Company, Contact
+    from cmdop_crm.crm import CRMConfig
+    from cmdop_crm.crm.apps.contacts.models import Company, Contact
 
     profile = os.environ["CRM_DEV_PROFILE"]
     expected = {"core": None, "saas": "crm_saas"}[profile]

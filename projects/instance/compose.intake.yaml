@@ -1,5 +1,5 @@
 # Added to the instance's compose.private.yaml by `crm_core.py compose --intake`: the process that takes new leads from the
-# business's own site backend (apps/crm/apps/sales/intake_http.py). No port, no public route, no egress of its own.
+# business's own site backend (cmdop_crm/crm/apps/sales/intake_http.py). No port, no public route, no egress of its own.
 services:
   intake:
     image: ${CRM_DJANGO_IMAGE:?}

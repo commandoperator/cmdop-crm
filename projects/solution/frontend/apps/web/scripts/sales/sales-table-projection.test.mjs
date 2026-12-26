@@ -5,7 +5,7 @@ import {
   createSalesTableBoundary, projectSalesTable, salesTableQuery, SALES_TABLE_LIMITS,
 } from '../../app/_lib/gateway/sales-table-projection.mjs';
 
-// Synthetic data, shaped as apps/crm/apps/sales/api.py DealTableView answers.
+// Synthetic data, shaped as cmdop_crm/crm/apps/sales/api.py DealTableView answers.
 const tenant='11111111-1111-4111-8111-111111111111';
 const project='22222222-2222-4222-8222-222222222222';
 const a='44444444-4444-4444-8444-444444444444';
