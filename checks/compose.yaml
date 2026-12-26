@@ -23,7 +23,7 @@ services:
       - -ec
       - |
         /opt/venv/bin/python -B manage.py makemigrations --check --dry-run crm_access crm_contacts crm_sales crm_assistant crm_communications crm_inquiry_contacts crm_calls
-        /opt/venv/bin/python -B manage.py test apps --noinput
+        /opt/venv/bin/python -B manage.py test cmdop_crm --noinput
         DJANGO_SETTINGS_MODULE=api.settings.test /opt/venv/bin/python -B manage.py test tests --noinput
 networks:
   inside: {internal: true}
